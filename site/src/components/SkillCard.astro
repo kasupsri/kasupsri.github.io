@@ -1,28 +1,42 @@
 ---
 import type { LucideIcon } from "lucide-react";
 import { Card } from "./ui/card";
-import { Badge } from "./ui/badge";
 import { skillDescriptions } from "../data/portfolio-layout";
 import { technologyMarks, technologyMasks } from "../data/technology-icons";
 
 interface Props {
   skill: { name: string; keywords: string[] };
   icon: LucideIcon;
+  featured?: boolean;
 }
-const { skill, icon: Icon } = Astro.props;
+const { skill, icon: Icon, featured = false } = Astro.props;
 const description = skillDescriptions[skill.name];
+// Several products share a brand symbol. Show that symbol only once,
+// while retaining every original technology name in the readable list.
+const seen = new Set<string>();
+const marks = skill.keywords.flatMap(keyword => {
+  const mark = technologyMarks[keyword];
+  const mask = technologyMasks[keyword];
+  const key = mark ? mark.paths.join(" ") : mask;
+  if (!key || seen.has(key)) return [];
+  seen.add(key);
+  return [{ keyword, mark, mask }];
+});
 ---
-<Card className="skill">
-  <Icon aria-hidden="true" />
-  <h3>{skill.name}</h3>
-  {description && <p class="skill-description">{description}</p>}
-  <div class="tags">{skill.keywords.map(keyword => {
-    const mark = technologyMarks[keyword];
-    const mask = technologyMasks[keyword];
-    return <Badge variant="secondary" className="tag">
-      {mark ? <svg class="technology-logo" viewBox={mark.viewBox} fill="currentColor" aria-hidden="true" focusable="false">{mark.paths.map(path=><path d={path} />)}</svg>
-        : mask && <span class="technology-logo technology-logo-mask" aria-hidden="true" style={`--technology-mask: url("${mask}");`}></span>}
-      <span>{keyword}</span>
-    </Badge>;
-  })}</div>
+<Card className={`skill stack-card${featured ? " stack-card-featured" : ""}`}>
+  <div class="stack-visual" data-mark-count={marks.length} aria-hidden="true">
+    {marks.length ? marks.map(({keyword, mark, mask}) => (
+      <span class="stack-mark" data-mark={keyword}>
+        {mark ? <svg class="technology-logo" viewBox={mark.viewBox} fill="currentColor" focusable="false">{mark.paths.map(path => <path d={path} />)}</svg>
+        : <span class="technology-logo technology-logo-mask" style={`--technology-mask: url("${mask}");`}></span>}
+      </span>
+    )) : <span class="stack-mark"><Icon className="technology-logo concept-logo" /></span>}
+  </div>
+  <div class="stack-copy">
+    <h4>{skill.name}</h4>
+    {description && <p class="skill-description">{description}</p>}
+    <ul class="stack-keywords" aria-label={`${skill.name} technologies`}>
+      {skill.keywords.map(keyword => <li>{keyword}</li>)}
+    </ul>
+  </div>
 </Card>

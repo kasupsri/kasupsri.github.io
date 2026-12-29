@@ -55,7 +55,7 @@ for (const path of ["index.html", "print/index.html"]) {
         assert.ok(text.includes(data.basics.summary));
         assert.equal(
           html.match(/<details class="disclosure /g)?.length,
-          data.work.length + 1,
+          data.work.length,
         );
       } else {
         assert.doesNotMatch(html, /<details>|<img/);

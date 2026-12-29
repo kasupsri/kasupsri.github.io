@@ -63,3 +63,10 @@ Added pinned axe-core 4.14.1 as a development-only dependency. Run `python tests
 Owner follow-up: certificate links use an external-arrow affordance with an unlined hover surface, profile links are equal-width vertical rows, interest labels have small monochrome icons, and Languages has been removed from both the current public JSON contract and rendered website/CV. The legacy production site remains unchanged until release.
 
 Footer: icon-only Back to top button with accessible name, 44 px target, and verified actual scroll-to-top behavior on all responsive/theme variants.
+
+## Visual-first expertise iteration
+References reviewed: [Brittany Chiang](https://brittanychiang.com/) (concise capability context), [Sahil Kumar Dev](https://www.sahilkumardev.com/projects/bento-portfolio) (intentional visual hierarchy and responsive grid), [Apple motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion) (subtle, purposeful motion). Original design: large monochrome marks first, two prominent core stack panels, six across-stack panels, one engineering-practice panel with three visual rows. No carousels, hidden expertise, fake proficiency labels, new claims or dependencies. Full exact keywords stay readable and CV retains the same data.
+
+Visual pass: enlarged the .NET wordmark, balanced the six cloud marks on narrow displays, and grouped supporting practices into one editorial panel to avoid repeating eleven boxed cards.
+
+Verification: 17 static tests; 12 full Chromium viewport/theme checks; 8 Chromium/Firefox motion checks; 24 final atlas viewport/theme/engine combinations; seven final axe states with zero violations (open-menu contrast manual-review caveat unchanged); no dependency additions. Safari/iPhone verification remains separate.

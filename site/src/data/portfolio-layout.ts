@@ -1,16 +1,28 @@
-import { Braces, Server, PanelsTopLeft, Workflow, Activity, Cloud } from "lucide-react";
+import { Braces, Server, PanelsTopLeft, Workflow, Activity, Cloud, Database, ShieldCheck, ListChecks, Sparkles, Wrench } from "lucide-react";
 
 // Presentation only. Career facts remain in the validated JSON Resume.
 export const heroIntro = "I build scalable, cloud-native systems across healthcare, finance and enterprise, with 13+ years of software engineering experience.";
 
 export const featuredProfiles = ["LinkedIn", "GitHub"] as const;
-export const expertiseCards = [
-  { name: "Languages", icon: Braces },
-  { name: "Backend", icon: Server },
-  { name: "Frontend", icon: PanelsTopLeft },
-  { name: "Messaging & Eventing", icon: Workflow },
-  { name: "Observability", icon: Activity },
-  { name: "Cloud & DevOps", icon: Cloud },
+// Ordering is presentation only. Each skill group is rendered once.
+export const expertiseGroups = [
+  { label: "Core stack", featured: true, cards: [
+    { name: "Backend", icon: Server },
+    { name: "Cloud & DevOps", icon: Cloud },
+  ] },
+  { label: "Across the stack", featured: false, cards: [
+    { name: "Languages", icon: Braces },
+    { name: "Frontend", icon: PanelsTopLeft },
+    { name: "Databases & Caching", icon: Database },
+    { name: "Messaging & Eventing", icon: Workflow },
+    { name: "Observability", icon: Activity },
+    { name: "Security", icon: ShieldCheck },
+  ] },
+  { label: "Engineering practice", featured: false, cards: [
+    { name: "Practices", icon: ListChecks },
+    { name: "AI-assisted Development", icon: Sparkles },
+    { name: "Tooling & Productivity", icon: Wrench },
+  ] },
 ] as const;
 
 // Short capability labels describe existing grouped technologies, not new credentials.

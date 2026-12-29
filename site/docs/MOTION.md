@@ -44,3 +44,6 @@ The motion stress suite covers fast scrolling/anchor jumps, stable anchor positi
 - Headless WebKit 27.2 was downloaded but cannot launch on dev1 until missing system libraries are installed. No sudo/system changes made. Firefox 162.0.1 was tested; Safari/iPhone manual review remains an explicit release check.
 - Chromium initial load used three local resource requests before the original K-dot favicon was added; no external network requests. HTML approximately 41 KB gzip, portrait approximately 100 KB. Technology marks are local static SVGs; no JS animation package.
 - Live website remains unchanged; no public push or deployment.
+
+## Expertise atlas revision
+All eleven skill groups are visible by default. The logo-only decorative marks are deduplicated per group; each exact public keyword is readable in the corresponding list. A one-time 360 ms logo entrance adds motion with no layout shift; reduced motion and no JS leave content fully visible. Timeline auto-reveal remains unchanged.

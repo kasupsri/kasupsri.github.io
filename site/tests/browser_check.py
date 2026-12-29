@@ -33,7 +33,7 @@ CONTRAST = """(el) => {
 }"""
 
 def check_contrast(page):
-    for el in page.locator("a.nav-cv, a.action, .theme-switch, .role, .intro, .tag, .job li, .company, summary, .about-summary").all():
+    for el in page.locator("a.nav-cv, a.action, .theme-switch, .role, .intro, .stack-keywords li, .skill-description, .job li, .company, summary, .about-summary").all():
         if el.is_visible():
             ratio = el.evaluate(CONTRAST)
             assert ratio >= 4.5, (el.inner_text()[:50], ratio)
@@ -128,8 +128,6 @@ def check_page(browser, width, scheme):
     page.wait_for_function("document.querySelectorAll('#experience .timeline-entry')[1].hasAttribute('data-active')")
     page.wait_for_function("document.querySelectorAll('#experience details')[1].open")
     assert first_disclosure.evaluate("(e) => e.open")
-    page.locator("#expertise details summary").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-innerHeight*.2)")
-    page.wait_for_function("document.querySelector('#expertise details').open", timeout=5000)
     # Set remaining native disclosures open to verify all published content.
     page.locator("main details").evaluate_all("(items)=>items.forEach(item=>item.open=true)")
     page.wait_for_timeout(260)
@@ -137,11 +135,14 @@ def check_page(browser, width, scheme):
         if summary.is_visible() and summary.bounding_box()["width"] > 2:
             assert summary.locator(".when-open").is_visible()
             assert not summary.locator(".when-closed").is_visible()
-    assert page.locator("main details[open]").count() == 7
+    assert page.locator("main details[open]").count() == 6
     assert page.locator("#expertise .skill:visible").count() == 11
     assert page.locator("#expertise .technology-logo:visible").count() >= 20
-    assert page.locator("#expertise details").get_attribute("data-auto-open") == "true"
-    assert not page.locator("#expertise details summary").is_visible()
+    assert page.locator("#expertise details").count() == 0
+    assert page.locator("#expertise .stack-featured .skill").count() == 2
+    assert page.locator("#expertise .stack-mark").first.bounding_box()["height"] >= 47
+    assert page.locator("#expertise .stack-group-label").count() == 3
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#interests .interests-list li").count() == 3
     assert page.locator("#interests .interests-list svg").count() == 3
@@ -203,6 +204,7 @@ def main():
         page.locator(".mobile-menu > summary").click()
         page.locator("#experience details summary").first.click()
         assert page.locator("#experience details[open]").count() == 1
+        assert page.locator("#expertise .skill:visible").count() == 11
         print("PASS no-JS system-theme and hamburger fallback", flush=True)
         reduced = browser.new_context(reduced_motion="reduce", viewport={"width":390,"height":900})
         reduced_page = reduced.new_page()
@@ -215,6 +217,7 @@ def main():
         reduced_page.locator("#experience details summary").first.click()
         assert reduced_page.locator("#experience details[open]").count() == 0
         assert reduced_page.locator(".disclosure-chevron").first.evaluate("(e) => getComputedStyle(e).transitionDuration") == "0s"
+        assert reduced_page.locator("#expertise .skill:visible").count() == 11
         reduced.close()
         print("PASS reduced-motion preference disables motion, disclosure still works", flush=True)
         browser.close()

@@ -42,12 +42,13 @@ def check(browser, width, theme):
     page.wait_for_timeout(250)
     actual = header.evaluate("(e)=>e.getBoundingClientRect().top")
     assert abs(actual-expected) <= 12, ("expertise anchor",width,expected,actual)
-    reveal = page.locator("#expertise details")
-    scroll_to_band(reveal,.8)
-    page.wait_for_function("document.querySelector('#expertise details').open",timeout=5000)
-    page.wait_for_timeout(280)
-    assert page.locator("#expertise .skill:visible").count()==11
-    assert not reveal.locator("summary").is_visible()
+    assert page.locator("#expertise .skill:visible").count() == 11
+    assert page.locator("#expertise details").count() == 0
+    card = page.locator("#expertise .skill").first
+    scroll_to_band(card,.2)
+    page.wait_for_function("document.querySelector('#expertise .skill').hasAttribute('data-seen')")
+    page.wait_for_timeout(480)
+    assert card.locator(".stack-mark").first.evaluate("(e)=>getComputedStyle(e).opacity") == "1"
     incomplete = audit_expanded(page)
 
     # A summary reached via keyboard isn't opened or hidden under the pointer.
@@ -74,12 +75,12 @@ def check(browser, width, theme):
     assert not detail.evaluate("(e)=>e.open")
     assert not errors, errors
 
-    print(f"PASS {width} {theme}: skipped roles, scroll anchor ±12px, reverse scroll, early expertise, focus deferral, expanded axe, live reduced motion; manual-review items {len(incomplete)}",flush=True)
+    print(f"PASS {width} {theme}: skipped roles, scroll anchor ±12px, reverse scroll, always-visible expertise, focus deferral, expanded axe, live reduced motion; manual-review items {len(incomplete)}",flush=True)
     context.close()
 
 def main():
     with sync_playwright() as playwright:
-        browser=playwright.chromium.launch()
+        browser=getattr(playwright, os.environ.get("PORTFOLIO_BROWSER", "chromium")).launch()
         for width in (390,1440):
             for theme in ("light","dark"):
                 check(browser,width,theme)

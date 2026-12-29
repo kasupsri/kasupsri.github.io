@@ -1,38 +1,36 @@
 ---
 import "../styles/globals.css";
 import resume from "../data/resume.public.json";
-import { heroIntro, featuredProfiles, expertiseCards } from "../data/portfolio-layout";
+import { heroIntro, featuredProfiles, expertiseGroups } from "../data/portfolio-layout";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import SkillCard from "./SkillCard.astro";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
 import ProfileLinks from "./ProfileLinks.astro";
-import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike, ChevronDown, Database, ShieldCheck, ListChecks, Sparkles, Wrench, Layers } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike, ChevronDown } from "lucide-react";
 
 interface Props { cv?: boolean }
 const { cv = false } = Astro.props;
 const { basics:b, work, skills, certificates, education, interests } = resume;
 const primaryProfiles = b.profiles.filter(profile => featuredProfiles.some(network => network === profile.network));
-const featuredSkills = expertiseCards.flatMap(card => {
-  const skill = skills.find(item => item.name === card.name);
-  return skill ? [{...card, skill}] : [];
-});
-const remainingSkills = skills.filter(skill => !featuredSkills.some(card => card.name === skill.name));
+const stackGroups = expertiseGroups.map(group => ({
+  ...group,
+  cards: group.cards.map(card => ({
+    ...card,
+    skill: skills.find(item => item.name === card.name),
+  })),
+}));
+const missingSkills = skills.filter(skill => !stackGroups.some(group => group.cards.some(card => card.name === skill.name)));
+const renderedNames = stackGroups.flatMap(group => group.cards.map(card => card.name));
+if (missingSkills.length || new Set(renderedNames).size !== renderedNames.length || stackGroups.some(group => group.cards.some(card => !card.skill))) {
+  throw new Error("Expertise layout must cover each published skill group");
+}
 const intro = heroIntro;
 const date = (value:string) => value.length === 4 ? value :
   new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
 const mail = "mailto:" + b.email;
 const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
-const additionalIcons = {
-  "Databases & Caching": Database,
-  Security: ShieldCheck,
-  Practices: ListChecks,
-  "AI-assisted Development": Sparkles,
-  "Tooling & Productivity": Wrench,
-};
-
-
 ---
 <!doctype html>
 <html lang="en" class:list={{ "cv-document": cv }}>
@@ -108,19 +106,19 @@ const additionalIcons = {
     </section>
     <section id="expertise">
       <h2>{cv ? "Expertise" : "Technical expertise"}</h2>
-      {!cv && <div class="grid-skills">
-        {featuredSkills.map(({skill, icon}) => <SkillCard skill={skill} icon={icon} />)}
-      </div>}
-      <details class="disclosure expertise-disclosure" open={cv}>
-        <summary><span class="when-closed">View {remainingSkills.length} more skill areas &amp; tools</span><span class="when-open">Show fewer skills &amp; tools</span><ChevronDown className="disclosure-chevron" aria-hidden="true" /></summary>
-        <div class="more disclosure-content">
-          {cv ? skills.map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>) : (
-            <div class="grid-skills extra-skills">
-              {remainingSkills.map(skill => <SkillCard skill={skill} icon={additionalIcons[skill.name as keyof typeof additionalIcons] ?? Layers} />)}
+      {cv ? <div class="more">{skills.map(s => <p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}</div> : (
+        <div class="stack-atlas">
+          <p class="stack-intro">From backend systems to cloud delivery, the technologies and practices behind my work.</p>
+          {stackGroups.map(group => (
+            <div class="stack-group">
+              <h3 class="stack-group-label">{group.label}</h3>
+              <div class:list={["grid-skills", {"stack-featured": group.featured, "stack-practice": group.label === "Engineering practice"}]}>
+                {group.cards.map(({skill, icon}) => skill && <SkillCard skill={skill} icon={icon} featured={group.featured} />)}
+              </div>
             </div>
-          )}
+          ))}
         </div>
-      </details>
+      )}
     </section>
     <section class="learning">
       <div>
@@ -179,7 +177,6 @@ const additionalIcons = {
   const timeline = document.querySelector(".timeline");
   const entries = [...document.querySelectorAll(".timeline-entry")];
   const visited = new WeakSet();
-  const expertise = document.querySelector(".expertise-disclosure");
   let frame = 0;
   let observer;
   let failed = false;
@@ -189,7 +186,6 @@ const additionalIcons = {
     const disclosure = entry.querySelector("details");
     disclosure?.addEventListener("toggle", () => visited.add(entry));
   }
-  expertise?.addEventListener("toggle", () => visited.add(expertise));
 
   function canReveal(owner, detail) {
     return detail && !visited.has(owner) &&
@@ -244,9 +240,6 @@ const additionalIcons = {
         passed.push({owner: entry, detail});
       }
     });
-    if (expertise && expertise.getBoundingClientRect().top < 0 && canReveal(expertise, expertise)) {
-      passed.push({owner: expertise, detail: expertise});
-    }
     if (passed.length) {
       revealPassed(passed, anchor);
       scheduleTimeline();
@@ -259,11 +252,6 @@ const additionalIcons = {
     entries.forEach((entry, index) => entry.toggleAttribute("data-active", index === active));
     if (active >= 0) reveal(entries[active], entries[active].querySelector("details"));
 
-    // Start the next grid below the reader's main focus, before they reach the
-    // following section. Fast jumps are handled above with instant catch-up.
-    if (expertise && expertise.getBoundingClientRect().top <= window.innerHeight * .9) {
-      reveal(expertise, expertise);
-    }
   }
 
   function disableMotion() {
