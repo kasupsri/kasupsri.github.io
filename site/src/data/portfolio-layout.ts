@@ -5,10 +5,10 @@ export const heroIntro = "I build scalable, cloud-native systems across healthca
 
 export const featuredProfiles = ["LinkedIn", "GitHub"] as const;
 export const expertiseCards = [
-  { name: "Languages", icon: Braces, style: "featured" },
-  { name: "Backend", icon: Server, style: "standard" },
-  { name: "Frontend", icon: PanelsTopLeft, style: "standard" },
-  { name: "Messaging & Eventing", icon: Workflow, style: "compact" },
-  { name: "Observability", icon: Activity, style: "compact" },
-  { name: "Cloud & DevOps", icon: Cloud, style: "wide" },
+  { name: "Languages", icon: Braces },
+  { name: "Backend", icon: Server },
+  { name: "Frontend", icon: PanelsTopLeft },
+  { name: "Messaging & Eventing", icon: Workflow },
+  { name: "Observability", icon: Activity },
+  { name: "Cloud & DevOps", icon: Cloud },
 ] as const;

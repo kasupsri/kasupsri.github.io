@@ -1,0 +1,90 @@
+---
+import { Menu, X, SunMoon, FileText } from "lucide-react";
+import { Button } from "./ui/button";
+import { Separator } from "./ui/separator";
+
+interface Props { name: string; cv?: boolean }
+const { name, cv = false } = Astro.props;
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#expertise", label: "Expertise" },
+  { href: "#contact", label: "Contact" },
+];
+---
+<header class="site-header">
+  {cv ? <nav aria-label="Primary"><a href="/">← Portfolio</a></nav> : (
+    <nav class="portfolio-nav" aria-label="Primary">
+      <a class="brand" href="#top" aria-label={name}>{name.split(" ")[0]}<i>.</i></a>
+      <div class="nav-links desktop-links">
+        {links.map(link => <a href={link.href}>{link.label}</a>)}
+      </div>
+      <div class="nav-actions">
+        <details class="header-disclosure theme-picker" hidden>
+          <summary aria-label="Choose colour theme" title="Choose colour theme">
+            <SunMoon aria-hidden="true" />
+          </summary>
+          <div class="header-panel theme-panel">
+            <label for="theme-choice">Appearance</label>
+            <select id="theme-choice" aria-label="Colour theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </details>
+        <Button href="/print/" variant="outline" className="nav-cv desktop-cv"><FileText aria-hidden="true" />CV</Button>
+        <details class="header-disclosure mobile-menu">
+          <summary aria-label="Navigation menu" title="Navigation menu">
+            <Menu className="menu-open-icon" aria-hidden="true" />
+            <X className="menu-close-icon" aria-hidden="true" />
+          </summary>
+          <div class="header-panel mobile-links">
+            {links.map(link => <a href={link.href}>{link.label}</a>)}
+            <a href="/print/">View CV <FileText aria-hidden="true" /></a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  )}
+  <Separator />
+</header>
+{!cv && <script is:inline>
+  const themeChoice = document.getElementById("theme-choice");
+  const themeMenu = themeChoice?.closest("details");
+  const mobileMenu = document.querySelector(".mobile-menu");
+  const menus = [themeMenu, mobileMenu].filter(Boolean);
+  function closeMenu(menu, returnFocus = false) {
+    menu.open = false;
+    if (returnFocus) menu.querySelector("summary")?.focus({ preventScroll: true });
+  }
+  if (themeChoice instanceof HTMLSelectElement && themeMenu) {
+    themeChoice.value = document.documentElement.dataset.theme || "system";
+    themeMenu.hidden = false;
+    themeChoice.addEventListener("change", () => {
+      const theme = themeChoice.value;
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      else delete document.documentElement.dataset.theme;
+      try {
+        if (theme === "system") localStorage.removeItem("portfolio-theme");
+        else localStorage.setItem("portfolio-theme", theme);
+      } catch {}
+      closeMenu(themeMenu, true);
+    });
+  }
+  menus.forEach(menu => {
+    menu.addEventListener("toggle", () => {
+      if (menu.open) menus.filter(other => other !== menu).forEach(other => closeMenu(other));
+    });
+    menu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && menu.open) {
+        event.preventDefault();
+        closeMenu(menu, true);
+      }
+    });
+    menu.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMenu(menu)));
+  });
+  document.addEventListener("pointerdown", event => {
+    menus.filter(menu => menu.open && !menu.contains(event.target)).forEach(menu => closeMenu(menu));
+  });
+</script>}

@@ -5,8 +5,8 @@ import { heroIntro, featuredProfiles, expertiseCards } from "../data/portfolio-l
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { Separator } from "./ui/separator";
-import { ArrowDown, ArrowUpRight, ArrowUp, FileText } from "lucide-react";
+import PortfolioHeader from "./PortfolioHeader.astro";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail } from "lucide-react";
 
 interface Props { cv?: boolean }
 const { cv = false } = Astro.props;
@@ -17,7 +17,6 @@ const featuredSkills = expertiseCards.flatMap(card => {
   return skill ? [{...card, skill}] : [];
 });
 const remainingSkills = skills.filter(skill => !featuredSkills.some(card => card.name === skill.name));
-const [first,...rest] = b.name.split(" ");
 const intro = heroIntro;
 const date = (value:string) => value.length === 4 ? value :
   new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
@@ -43,47 +42,7 @@ const mail = "mailto:" + b.email;
 </head>
 <body class:list={{cv}} id="top">
   <a href="#main" class="skip">Skip to content</a>
-  <header>
-    <nav aria-label="Primary">
-      {cv ? <a href="/">← Portfolio</a> : <>
-        <a class="brand" href="#top" aria-label={b.name}>{b.name.split(" ").map(w=>w[0]).join("")}<i>.</i></a>
-        <label class="theme-picker" hidden>
-          <span>Theme</span>
-          <select id="theme-choice" aria-label="Colour theme">
-            <option value="system">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-        <div class="nav-links">
-          <a href="#expertise">Expertise</a>
-          <a href="#experience">Experience</a>
-          <a href="#contact">Contact</a>
-          <Button href="/print/" variant="outline" className="nav-cv"><FileText aria-hidden="true" />CV</Button>
-        </div>
-      </>}
-    </nav>
-    <Separator />
-  </header>
-  {!cv && <script is:inline>
-    const themeChoice = document.getElementById("theme-choice");
-    if (themeChoice instanceof HTMLSelectElement) {
-      themeChoice.value = document.documentElement.dataset.theme || "system";
-      themeChoice.closest("label").hidden = false;
-      themeChoice.addEventListener("change", () => {
-        const theme = themeChoice.value;
-        if (theme === "light" || theme === "dark") {
-          document.documentElement.dataset.theme = theme;
-        } else {
-          delete document.documentElement.dataset.theme;
-        }
-        try {
-          if (theme === "system") localStorage.removeItem("portfolio-theme");
-          else localStorage.setItem("portfolio-theme", theme);
-        } catch {}
-      });
-    }
-  </script>}
+  <PortfolioHeader name={b.name} cv={cv} />
   <main id="main">
     {cv ? <>
       <h1>{b.name}</h1>
@@ -95,7 +54,7 @@ const mail = "mailto:" + b.email;
       <section class="hero">
         <div>
           <p class="role">{b.label}</p>
-          <h1>{first} <br />{rest.join(" ")}<i>.</i></h1>
+          <h1>{b.name}<i>.</i></h1>
           <p class="intro">{intro}</p>
           <div class="actions">
             <Button href="#experience" className="action">View experience <ArrowDown /></Button>
@@ -109,24 +68,6 @@ const mail = "mailto:" + b.email;
       <h2>About me</h2>
       <p class="about-summary">{b.summary}</p>
     </section>}
-    <section id="expertise">
-      <h2>Expertise</h2>
-      {!cv && <div class="grid-skills">
-        {featuredSkills.map(({skill, icon: Icon, style})=>{
-          return <Card className={`skill skill-${style}`}>
-            <Icon aria-hidden="true" />
-            <h3>{skill.name}</h3>
-            <div class="tags">{skill.keywords.map(word=><Badge variant="secondary" className="tag">{word}</Badge>)}</div>
-          </Card>
-        })}
-      </div>}
-      <details open={cv}>
-        <summary>More skills &amp; tools</summary>
-        <div class="more">
-          {(cv ? skills : remainingSkills).map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}
-        </div>
-      </details>
-    </section>
     <section id="experience">
       <h2>Experience</h2>
       {work.map(job=><article>
@@ -142,6 +83,24 @@ const mail = "mailto:" + b.email;
           </details>}
         </div>
       </article>)}
+    </section>
+    <section id="expertise">
+      <h2>Expertise</h2>
+      {!cv && <div class="grid-skills">
+        {featuredSkills.map(({skill, icon: Icon})=>{
+          return <Card className="skill">
+            <Icon aria-hidden="true" />
+            <h3>{skill.name}</h3>
+            <div class="tags">{skill.keywords.map(word=><Badge variant="secondary" className="tag">{word}</Badge>)}</div>
+          </Card>
+        })}
+      </div>}
+      <details open={cv}>
+        <summary>More skills &amp; tools</summary>
+        <div class="more">
+          {(cv ? skills : remainingSkills).map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}
+        </div>
+      </details>
     </section>
     <section class="learning">
       <div>
@@ -165,12 +124,26 @@ const mail = "mailto:" + b.email;
     <section id="interests">
       <h2>Interests</h2>
       <p>{interests.map(i=>i.name).join(" · ")}</p>
-      {!cv && <div class="reach" id="contact">
-        <h2>Get in touch</h2>
-        <a href={mail}>{b.email} <ArrowUpRight /></a>
-        <div class="social">{b.profiles.map(p=><a href={p.url}>{p.network} <ArrowUpRight /></a>)}</div>
-      </div>}
     </section>
+    {!cv && <section id="contact" class="contact-section">
+      <Card className="contact-card">
+        <div class="contact-primary">
+          <h2>Get in touch</h2>
+          <p>Have a question or want to connect? Send me an email or find me online.</p>
+          <p class="email-address">{b.email}</p>
+          <div class="actions contact-actions">
+            <Button href={mail} className="action"><Mail aria-hidden="true" /> Send email <ArrowUpRight aria-hidden="true" /></Button>
+          </div>
+        </div>
+        <div class="contact-profiles">
+          <h3>Find me online</h3>
+          {b.profiles.map(profile => <a href={profile.url}>
+            <span>{profile.network}<small>{profile.username}</small></span>
+            <ArrowUpRight aria-hidden="true" />
+          </a>)}
+        </div>
+      </Card>
+    </section>}
   </main>
   {!cv && <footer><span>© {b.name}</span><a href="#top">Back to top <ArrowUp /></a></footer>}
 </body>

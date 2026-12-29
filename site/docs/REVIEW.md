@@ -34,3 +34,8 @@ The test sweeps six widths (320, 360, 390, 768, 1024, 1440) in both system theme
 
 ## Preview and production
 Private dev1 preview on loopback only, tunnel to the owner's Mac loopback. No public exposure or production changes. Pending owner feedback; GitHub Pages deployment migration and rollback are a distinct release step.
+
+## Iteration 2 — owner feedback
+Design inspiration examined: [Emil Kowalski](https://emilkowal.ski/) (concise identity and work-first organization), [Rauno Freiberg](https://rauno.me/) and his [interaction design essay](https://rauno.me/craft/interaction-design) (familiar, fast, consistent controls), [Brittany Chiang](https://brittanychiang.com/) (professional experience and accessible career narrative). Original design, not copied layouts, branding, assets, or code.
+
+Changes: centered desktop navigation with compact icon-only appearance control; native accessible mobile hamburger and Escape/outside dismissal; mobile links work even without JavaScript; smaller section headings and portrait, less whitespace, experience before skills; uniform neutral expertise cards; explicit contact card with mailto CTA and all existing social profiles. Both themes use the approved Ice/Graphite palette. Re-tested 17 static/data tests and 12 Chromium width/theme combinations, no-JS dark and hamburger fallbacks, actual contact links, desktop/mobile screenshots. Remains private pending owner approval.

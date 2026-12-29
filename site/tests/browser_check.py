@@ -50,20 +50,50 @@ def check_page(browser, width, scheme):
     background = lambda: page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor")
     assert background() == EXPECTED[scheme], (scheme, background())
     choice = page.get_by_role("combobox", name="Colour theme")
-    assert choice.is_visible()
+    theme = page.locator(".theme-picker > summary")
+    assert theme.is_visible()
+    assert not choice.is_visible()
+    if width <= 740:
+        menu = page.locator(".mobile-menu > summary")
+        assert menu.is_visible()
+        assert not page.locator(".desktop-links").is_visible()
+        menu.click()
+        assert page.get_by_role("link", name="Expertise").is_visible()
+        if width == 390:
+            page.screenshot(path=RESULTS / f"mobile-menu-{scheme}.png", animations="disabled")
+        page.keyboard.press("Escape")
+        assert not page.locator(".mobile-links").is_visible()
+        menu.focus()
+        page.keyboard.press("Enter")
+        assert page.locator(".mobile-links").is_visible()
+        page.get_by_role("link", name="Expertise").click()
+        assert not page.locator(".mobile-links").is_visible()
+        assert page.evaluate("location.hash") == "#expertise"
+        page.evaluate("history.replaceState(null, '', location.pathname); window.scrollTo(0,0)")
+    else:
+        assert page.locator(".desktop-links").is_visible()
+        assert not page.locator(".mobile-menu").is_visible()
     assert page.locator("h1").count() == 1
     assert page.locator("article").count() == 6
+    page.locator("body").evaluate("(e) => document.activeElement.blur()")
+    page.keyboard.press("Tab")
+    # Explicitly test skip from a fresh page.
+    page.goto(BASE)
     page.keyboard.press("Tab")
     assert page.locator(".skip").evaluate("(e) => e === document.activeElement")
     page.keyboard.press("Tab")
     assert page.evaluate("document.activeElement !== document.body")
     check_contrast(page)
     opposite = "dark" if scheme == "light" else "light"
+    theme.click()
+    assert choice.is_visible()
+    check_contrast(page)
     choice.select_option(opposite)
     assert background() == EXPECTED[opposite]
     check_contrast(page)
     page.reload()
     assert background() == EXPECTED[opposite]
+    theme.click()
     choice.select_option("system")
     assert background() == EXPECTED[scheme]
     check_contrast(page)
@@ -75,9 +105,9 @@ def check_page(browser, width, scheme):
         if width == 1440:
             page.locator("#expertise").scroll_into_view_if_needed()
             page.screenshot(path=RESULTS / f"expertise-{scheme}.png", animations="disabled")
-    for summary in page.locator("details summary").all():
+    for summary in page.locator("main details summary").all():
         summary.click()
-    assert page.locator("details[open]").count() == 7
+    assert page.locator("main details[open]").count() == 7
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#contact h2").inner_text() == "Get in touch"
     page.goto(BASE + "/print/")
@@ -97,12 +127,14 @@ def main():
         for width in WIDTHS:
             for scheme in EXPECTED:
                 check_page(browser, width, scheme)
-        context = browser.new_context(java_script_enabled=False, color_scheme="dark")
+        context = browser.new_context(java_script_enabled=False, color_scheme="dark", viewport={"width": 390, "height": 844})
         page = context.new_page()
         page.goto(BASE)
         assert page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor") == EXPECTED["dark"]
         assert page.locator(".theme-picker").is_hidden()
-        print("PASS no-JS system-theme fallback", flush=True)
+        page.locator(".mobile-menu > summary").click()
+        assert page.get_by_role("link", name="Expertise").is_visible()
+        print("PASS no-JS system-theme and hamburger fallback", flush=True)
         browser.close()
 
 if __name__ == "__main__":
