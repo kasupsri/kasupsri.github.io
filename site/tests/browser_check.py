@@ -1,8 +1,10 @@
 """Responsive browser smoke tests. Run against a built, loopback-only preview."""
 import os
+import re
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from browser_helpers import wait_for_condition
 
 BASE = os.environ.get("PORTFOLIO_PREVIEW", "http://127.0.0.1:4321")
 RESULTS = Path("test-results")
@@ -46,6 +48,7 @@ def check_page(browser, width, scheme):
     page.on("console", lambda e: errors.append(e.text) if e.type == "error" else None)
     assert page.goto(BASE).status == 200
     page.locator("img").evaluate("(i) => i.decode()")
+    assert page.locator(".hero img").evaluate("(e)=>getComputedStyle(e).borderRadius") == "50%"
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     background = lambda: page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor")
     assert background() == EXPECTED[scheme], (scheme, background())
@@ -115,8 +118,8 @@ def check_page(browser, width, scheme):
     timeline_first = page.locator("#experience .timeline-entry").first
     timeline_second = page.locator("#experience .timeline-entry").nth(1)
     page.evaluate("window.scrollTo(0, document.querySelector('#experience .timeline-entry').getBoundingClientRect().top + scrollY - innerHeight*.2)")
-    page.wait_for_function("document.querySelector('#experience .timeline-entry').hasAttribute('data-active')")
-    page.wait_for_function("document.querySelector('#experience details').open")
+    wait_for_condition(page, "document.querySelector('#experience .timeline-entry').hasAttribute('data-active')")
+    wait_for_condition(page, "document.querySelector('#experience details').open")
     # Automatically revealed content stays visible and leaves no redundant control.
     first_disclosure = page.locator("#experience details").first
     first_summary = first_disclosure.locator("summary")
@@ -125,8 +128,8 @@ def check_page(browser, width, scheme):
     assert page.locator("#experience details").nth(2).locator("summary").evaluate("(e) => getComputedStyle(e).clipPath") != "none"
     page.wait_for_timeout(270)
     timeline_second.evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-innerHeight*.2)")
-    page.wait_for_function("document.querySelectorAll('#experience .timeline-entry')[1].hasAttribute('data-active')")
-    page.wait_for_function("document.querySelectorAll('#experience details')[1].open")
+    wait_for_condition(page, "document.querySelectorAll('#experience .timeline-entry')[1].hasAttribute('data-active')")
+    wait_for_condition(page, "document.querySelectorAll('#experience details')[1].open")
     assert first_disclosure.evaluate("(e) => e.open")
     # Set remaining native disclosures open to verify all published content.
     page.locator("main details").evaluate_all("(items)=>items.forEach(item=>item.open=true)")
@@ -177,13 +180,18 @@ def check_page(browser, width, scheme):
     page.add_init_script("window.print = () => { window.__printCalled = true; };")
     page.goto(BASE + "/print/")
     assert background() == EXPECTED["light"]
+    assert page.locator(".cv-contacts a:visible").count() == 4
+    assert page.locator(".cv-contacts a svg:visible").count() == 4
+    assert page.locator(".cv-contacts a").evaluate_all("(links)=>links.every(a=>a.textContent.trim().length>0)")
     page.get_by_role("button", name="Print / Save PDF").click()
     assert page.evaluate("window.__printCalled === true")
     assert page.locator("article li:visible").count() == 31
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     if width == 1440 and scheme == "dark":
-        page.pdf(path=RESULTS / "cv.pdf", format="A4")
+        pdf = page.pdf(path=RESULTS / "cv.pdf", format="A4")
+        page_count = len(re.findall(rb"/Type /Page\b", pdf))
+        assert 2 <= page_count <= 3, f"CV has {page_count} pages; check print pagination"
     context.close()
     print(f"PASS {width}px {scheme}: responsive, contrast, theme, keyboard, disclosures, CV", flush=True)
 

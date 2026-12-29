@@ -12,3 +12,5 @@ Run `npm run build`, `npm run check` and `npm test` from site, in that order. Th
 4. Keep tailored variants private. Select approved achievement IDs and wording per application, preserve source dates and claims, and render separately. The website CV always uses the same public export as the home page.
 
 Before release, inspect both pages at 360, 390, 768 and 1440px, tab through navigation and disclosures, toggle with Enter or Space, and check print preview for complete lists and page breaks.
+
+The release review removes the generic education paragraph from the public JSON and both rendered pages; the degree, institution and dates remain. The revised professional summary is concise wording of existing published experience, not additional claims. The hero carries the career duration and industries; About focuses on capabilities. The print CV includes both.

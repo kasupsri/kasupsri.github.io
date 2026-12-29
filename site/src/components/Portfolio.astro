@@ -9,7 +9,7 @@ import EngineeringPractices from "./EngineeringPractices.astro";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
 import ProfileLinks from "./ProfileLinks.astro";
-import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike, ChevronDown } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Globe, Camera, Mountain, Bike, ChevronDown } from "lucide-react";
 
 interface Props { cv?: boolean }
 const { cv = false } = Astro.props;
@@ -40,7 +40,16 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
   <meta name="viewport" content="width=device-width" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <title>{b.name} — {cv ? "CV · " : ""}{b.label}</title>
-  <meta name="description" content={intro} />
+  <meta name="description" content={cv ? b.summary : intro} />
+  <meta name="referrer" content="no-referrer" />
+  {!cv && <>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${b.name} · ${b.label}`} />
+    <meta property="og:description" content={intro} />
+    <meta property="og:url" content={b.url} />
+    <meta property="og:image" content={b.image} />
+    <meta name="twitter:card" content="summary" />
+  </>}
   <link rel="canonical" href={new URL(Astro.url.pathname, b.url)} />
   {cv && <meta name="robots" content="noindex" />}
   {!cv && <script is:inline>
@@ -59,8 +68,12 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
     {cv ? <>
       <h1>{b.name}</h1>
       <strong>{b.label}</strong>
-      <p><a href={mail}>{b.email}</a> · <a href={b.url}>{b.url}</a></p>
-      {primaryProfiles.map(p=><a class="profile" href={p.url}>{p.url}</a>)}
+      <ul class="cv-contacts" aria-label="Contact information">
+        <li><a href={mail}><Mail aria-hidden="true" /><span>{b.email}</span></a></li>
+        <li><a href={b.url}><Globe aria-hidden="true" /><span>{b.url.replace(/^https:\/\//, "")}</span></a></li>
+        {primaryProfiles.map(p => <li><a href={p.url}><ProfileIcon network={p.network} /><span>{p.url.replace(/^https:\/\//, "").replace(/^www\./, "").replace(/\/$/, "")}</span></a></li>)}
+      </ul>
+      <p>{intro}</p>
       <p>{b.summary}</p>
     </> :
       <section class="hero">
@@ -128,7 +141,6 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
           <p class="dates">{e.startDate} – {e.endDate}</p>
           <h3>{e.studyType}, {e.area}</h3>
           <p class="company">{e.institution}</p>
-          <p>{e.summary}</p>
         </div>)}
       </div>
       <div>

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run validate:data && astro build",
+    "build": "npm run validate:data && astro build && node scripts/harden-dist.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "validate:data": "node scripts/validate-data.mjs",

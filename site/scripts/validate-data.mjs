@@ -58,7 +58,6 @@ const publicOnly = object({
       area: text,
       startDate: date,
       endDate: date,
-      summary: text,
     }).refine(ordered),
   ),
   certificates: z.array(object({ name: text, issuer: text, url })),

@@ -16,6 +16,10 @@ for (const path of ["index.html", "print/index.html"]) {
       assert.ok(existsSync(new URL("../dist/favicon.svg", import.meta.url)));
       assert.doesNotMatch(html, /English · Professional/);
       assert.ok(!("languages" in data));
+      assert.doesNotMatch(html, /Completed a comprehensive program/);
+      assert.match(html, /http-equiv="Content-Security-Policy"/);
+      assert.match(html, /name="referrer" content="no-referrer"/);
+      assert.doesNotMatch(html, /<script\s[^>]*src=/i);
       assert.match(html, /<a href="#main"[^>]*>Skip to content/);
       for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
         assert.ok(html.includes('id="' + target + '"'), target);
@@ -43,6 +47,10 @@ for (const path of ["index.html", "print/index.html"]) {
         ])
           assert.ok(text.includes(value), value);
       }
+      for (const edu of data.education) {
+        assert.ok(!("summary" in edu));
+        for (const value of [edu.institution, edu.studyType, edu.area]) assert.ok(text.includes(value), value);
+      }
       for (const cert of data.certificates) assert.ok(html.includes(cert.url));
       for (const skill of data.skills)
         for (const keyword of skill.keywords)
@@ -60,6 +68,10 @@ for (const path of ["index.html", "print/index.html"]) {
       } else {
         assert.doesNotMatch(html, /<details>|<img/);
         assert.match(html, /id="cv-print"/);
+        assert.match(html, /class="cv-contacts"/);
+        assert.ok(text.includes(data.basics.email));
+        assert.ok(text.includes("linkedin.com/in/kasup"));
+        assert.ok(text.includes("github.com/kasupsri"));
         assert.equal(html.match(/<script>/g)?.length, 1);
         assert.ok(text.includes(data.basics.summary));
       }

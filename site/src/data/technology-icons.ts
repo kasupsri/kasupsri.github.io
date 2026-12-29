@@ -49,7 +49,7 @@ export const technologyMarks: Record<string, TechnologyMark> = {
   JWT: simple(siJsonwebtokens),
   "OpenID Connect": simple(siOpenid),
   Cursor: simple(siCursor),
-  "GitHub Copilot Enterprise - structured prompting for code generation": simple(siGithubcopilot),
+  "GitHub Copilot Enterprise": simple(siGithubcopilot),
   Postman: simple(siPostman),
   "Swagger UI": simple(siSwagger),
   "Git (GitHub/GitLab/Bitbucket)": simple(siGit),

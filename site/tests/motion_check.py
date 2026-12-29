@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_helpers import wait_for_condition
 
 BASE = os.environ.get("PORTFOLIO_PREVIEW", "http://127.0.0.1:4321")
 AXE = Path("node_modules/axe-core/axe.min.js").resolve()
@@ -10,7 +11,7 @@ def scroll_to_band(locator, band=.2):
     return locator.evaluate("(e, band) => {window.scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight * band); return e.getBoundingClientRect().top;}", band)
 
 def audit_expanded(page):
-    page.add_script_tag(path=str(AXE))
+    page.evaluate(AXE.read_text())
     result = page.evaluate("""async()=>{const r=await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {violations:r.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),incomplete:r.incomplete.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))}}""")
     assert not result["violations"], result
     return result["incomplete"]
@@ -24,7 +25,7 @@ def check(browser, width, theme):
     rows = page.locator("#experience .timeline-entry")
     target = rows.nth(3)
     expected = scroll_to_band(target)
-    page.wait_for_function("document.querySelectorAll('#experience details[open]').length >= 4", timeout=5000)
+    wait_for_condition(page, "document.querySelectorAll('#experience details[open]').length >= 4", timeout=5000)
     page.wait_for_timeout(320)
     actual = target.evaluate("(e)=>e.getBoundingClientRect().top")
     assert abs(actual-expected) <= 12, ("scroll anchor",width,expected,actual)
@@ -38,7 +39,7 @@ def check(browser, width, theme):
     page.goto(BASE)
     header = page.locator("#expertise h2")
     expected = scroll_to_band(header)
-    page.wait_for_function("document.querySelectorAll('#experience details[open]').length === 6",timeout=5000)
+    wait_for_condition(page, "document.querySelectorAll('#experience details[open]').length === 6",timeout=5000)
     page.wait_for_timeout(250)
     actual = header.evaluate("(e)=>e.getBoundingClientRect().top")
     assert abs(actual-expected) <= 12, ("expertise anchor",width,expected,actual)
@@ -46,7 +47,7 @@ def check(browser, width, theme):
     assert page.locator("#expertise details").count() == 0
     card = page.locator("#expertise .skill").first
     scroll_to_band(card,.2)
-    page.wait_for_function("document.querySelector('#expertise .skill').hasAttribute('data-seen')")
+    wait_for_condition(page, "document.querySelector('#expertise .skill').hasAttribute('data-seen')")
     page.wait_for_timeout(480)
     assert card.locator(".stack-mark").first.evaluate("(e)=>getComputedStyle(e).opacity") == "1"
     incomplete = audit_expanded(page)
@@ -61,15 +62,15 @@ def check(browser, width, theme):
     assert not detail.evaluate("(e)=>e.open")
     assert summary.evaluate("(e)=>e === document.activeElement && getComputedStyle(e).clipPath === 'none'")
     summary.evaluate("(e)=>e.blur()")
-    page.wait_for_function("document.querySelector('#experience details').open",timeout=5000)
+    wait_for_condition(page, "document.querySelector('#experience details').open",timeout=5000)
     assert not summary.is_visible()
     page.emulate_media(reduced_motion="reduce")
     # Real behavior must change immediately even if a restored tab's media
     # event is not emitted; the next scroll also clears stale enhancement state.
-    page.wait_for_function("getComputedStyle(document.querySelector('.timeline-progress')).display === 'none'")
+    wait_for_condition(page, "getComputedStyle(document.querySelector('.timeline-progress')).display === 'none'")
     assert summary.is_visible()
     page.evaluate("window.scrollBy(0,1)")
-    page.wait_for_function("!document.documentElement.hasAttribute('data-portfolio-motion')", timeout=5000)
+    wait_for_condition(page, "!document.documentElement.hasAttribute('data-portfolio-motion')", timeout=5000)
     assert not page.locator(".timeline").get_attribute("data-motion")
     summary.click()
     assert not detail.evaluate("(e)=>e.open")

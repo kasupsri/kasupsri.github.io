@@ -8,7 +8,7 @@ BASE = os.environ.get("PORTFOLIO_PREVIEW", "http://127.0.0.1:4321")
 AXE = Path("node_modules/axe-core/axe.min.js").resolve()
 
 def audit(page, label):
-    page.add_script_tag(path=str(AXE))
+    page.evaluate(AXE.read_text())
     result = page.evaluate("""async () => {
       const r = await axe.run({runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}});
       return {

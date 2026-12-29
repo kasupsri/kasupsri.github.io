@@ -262,7 +262,7 @@ nav a:not(.brand) { min-height: 44px; align-content: center; }
 .hero img {
   width: min(100%, 330px);
   aspect-ratio: 1;
-  border-radius: 28px;
+  border-radius: 50%;
   box-shadow: 0 16px 36px -24px #23253255;
 }
 .role,
@@ -974,6 +974,34 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
   text-decoration: underline;
   margin-right: 8px;
 }
+/* Contact links stay readable and linked in both the CV screen and PDF. */
+.cv .cv-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  list-style: none;
+  padding: 0;
+  gap: 7px 18px;
+  margin: 14px 0 18px;
+}
+.cv .cv-contacts li { margin: 0; min-width: 0; }
+.cv .cv-contacts a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-decoration: none;
+  margin: 0;
+  font-size: 14px;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.cv .cv-contacts a:hover { text-decoration: underline; }
+.cv .cv-contacts svg { display: inline-block; width: 15px; height: 15px; flex: none; }
+@media print {
+  body.cv .cv-contacts { gap: 4pt 12pt; margin: 6pt 0 8pt; }
+  body.cv .cv-contacts a { font-size: 10pt; text-decoration: none; }
+  body.cv .cv-contacts svg { display: inline-block !important; width: 10pt; height: 10pt; }
+}
 .cv p,
 .cv li {
   margin: 6px 0;
@@ -1019,6 +1047,7 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
 .cv .job:before {
   display: none;
 }
+.cv .cv-contacts svg { display: inline-block; }
 .cv #interests p {
   font-size: 1rem;
 }
@@ -1153,3 +1182,11 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
 }
 
 .about-summary { max-width: 75ch; font-size: clamp(17px, 1.8vw, 21px); line-height: 1.65; }
+
+@media print {
+  body.cv article { margin: 8pt 0 6pt; break-inside: avoid; }
+  body.cv li::marker { color: black !important; }
+  body.cv section:not(.hero) { margin-top: 9pt; }
+  body.cv p, body.cv li { margin: 2pt 0; }
+  body.cv #interests { break-inside: avoid; }
+}
