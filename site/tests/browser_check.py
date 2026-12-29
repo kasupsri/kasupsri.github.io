@@ -142,6 +142,12 @@ def check_page(browser, width, scheme):
         link = page.locator("#contact").get_by_role("link", name=network, exact=False)
         assert link.is_visible()
         assert link.get_attribute("href").startswith("https://")
+    back = page.get_by_role("link", name="Back to top")
+    assert back.locator("svg").count() == 1
+    assert not back.inner_text().strip()
+    assert back.bounding_box()["width"] >= 44 and back.bounding_box()["height"] >= 44
+    back.click()
+    assert page.evaluate("window.scrollY") <= 1
     page.add_init_script("window.print = () => { window.__printCalled = true; };")
     page.goto(BASE + "/print/")
     assert background() == EXPECTED["light"]
