@@ -54,7 +54,9 @@ for (const path of ["index.html", "print/index.html"]) {
           data.work.length + 1,
         );
       } else {
-        assert.doesNotMatch(html, /<details>|<img|<script/);
+        assert.doesNotMatch(html, /<details>|<img/);
+        assert.match(html, /id="cv-print"/);
+        assert.equal(html.match(/<script>/g)?.length, 1);
         assert.ok(text.includes(data.basics.summary));
       }
     },

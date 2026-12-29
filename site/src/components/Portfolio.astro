@@ -7,6 +7,7 @@ import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
+import ProfileLinks from "./ProfileLinks.astro";
 import { ArrowDown, ArrowUpRight, ArrowUp, Mail } from "lucide-react";
 
 interface Props { cv?: boolean }
@@ -43,7 +44,7 @@ const mail = "mailto:" + b.email;
 </head>
 <body class:list={{cv}} id="top">
   <a href="#main" class="skip">Skip to content</a>
-  <PortfolioHeader name={b.name} cv={cv} />
+  <PortfolioHeader name={b.name} cv={cv} profiles={b.profiles} />
   <main id="main">
     {cv ? <>
       <h1>{b.name}</h1>
@@ -61,9 +62,11 @@ const mail = "mailto:" + b.email;
             <Button href="#experience" className="action">View experience <ArrowDown /></Button>
             <Button href="/print/" variant="outline" className="action">View CV <ArrowUpRight /></Button>
           </div>
-          <div class="social">{primaryProfiles.map(p=><a href={p.url}><ProfileIcon network={p.network} />{p.network} <ArrowUpRight aria-hidden="true" /></a>)}</div>
         </div>
-        <img src={new URL(b.image).pathname} alt={b.name} width="960" height="960" fetchpriority="high" />
+        <div class="hero-portrait">
+          <img src={new URL(b.image).pathname} alt={b.name} width="960" height="960" fetchpriority="high" />
+          <ProfileLinks profiles={b.profiles} className="hero-socials" />
+        </div>
       </section>}
     {!cv && <section id="about">
       <h2>About me</h2>
@@ -79,7 +82,7 @@ const mail = "mailto:" + b.email;
           <p>{job.summary}</p>
           <ul>{job.highlights.slice(0, job.endDate ? 1 : 2).map(item => <li>{item}</li>)}</ul>
           {job.highlights.length > (job.endDate ? 1 : 2) && <details open={cv}>
-            <summary>Show {job.highlights.length - (job.endDate ? 1 : 2)} more achievements <span class="sr-only">at {job.name}</span></summary>
+            <summary><span class="when-closed">Show {job.highlights.length - (job.endDate ? 1 : 2)} more achievements</span><span class="when-open">Show fewer achievements</span> <span class="sr-only">at {job.name}</span></summary>
             <ul>{job.highlights.slice(job.endDate ? 1 : 2).map(item=><li>{item}</li>)}</ul>
           </details>}
         </div>
@@ -97,7 +100,7 @@ const mail = "mailto:" + b.email;
         })}
       </div>}
       <details open={cv}>
-        <summary>More skills &amp; tools</summary>
+        <summary><span class="when-closed">More skills &amp; tools</span><span class="when-open">Show fewer skills &amp; tools</span></summary>
         <div class="more">
           {(cv ? skills : remainingSkills).map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}
         </div>
@@ -131,7 +134,7 @@ const mail = "mailto:" + b.email;
         <div class="contact-primary">
           <h2>Get in touch</h2>
           <p>Have a question or want to connect? Send me an email or find me online.</p>
-          <p class="email-address">{b.email}</p>
+          <a class="email-address" href={mail}>{b.email}</a>
           <div class="actions contact-actions">
             <Button href={mail} className="action"><Mail aria-hidden="true" /> Send email <ArrowUpRight aria-hidden="true" /></Button>
           </div>

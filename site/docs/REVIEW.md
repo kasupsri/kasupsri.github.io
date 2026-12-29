@@ -52,3 +52,10 @@ Online npm audit on 29 Dec found 6 findings (4 moderate, 2 high) through Astro 7
 Desktop header order: About, Experience, Expertise, Contact, CV, theme switch. Links and controls form one compact right-aligned group; mobile unchanged. Browser suite passed all 12 combinations again.
 
 Owner follow-up: online profiles now use rounded icon + @username links, with authenticated accessible names, no underline/divider and no extra arrow. Tested mailto and three profile URLs, hover text decoration, light/dark, all 12 viewport combinations, 17 automated tests.
+
+### Final small-detail UI/UX review
+Three icon-only social links appear next to the desktop brand and beside the mobile/tablet portrait; contact @handle chips remain separate. All three are labelled for assistive tech. Owner preferred whitespace to full-width horizontal section separator lines, so removed those from the portfolio and preserved the timeline/list structure and printed CV rules.
+
+A second independent read-only UI/UX review of six actual screenshots (desktop/mobile home, experience, expertise, contact, CV) recommended state-aware disclosure labels, clickable displayed email, explicit Print / Save PDF control and slightly relaxed tracking. Applied the first three functional fixes and a small headline tracking refinement. No new design direction or content claims.
+
+Added pinned axe-core 4.14.1 as a development-only dependency. Run `python tests/accessibility_check.py` after building and starting the local preview to repeat automated WCAG 2.2 A/AA rule checks (desktop/mobile, both themes, open mobile menu, CV). All seven audited states had zero violations. The two open-menu states reported color-contrast manual-review items for the underlying role and heading, which the overlay intentionally covers; closed-menu contrast checks passed. Corrected the labelled social group role. This is automated testing plus visual review, not accessibility certification. The responsive checks additionally confirm actual state-dependent disclosure labels, email and profile URLs, and that the Print / Save PDF action invokes window.print.

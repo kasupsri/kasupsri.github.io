@@ -80,6 +80,8 @@ def check_page(browser, width, scheme):
         assert not page.locator(".mobile-menu").is_visible()
     assert page.locator("h1").count() == 1
     assert page.locator("article").count() == 6
+    for network in ("LinkedIn", "GitHub", "Instagram"):
+        assert page.get_by_role("link", name=network + " profile", exact=True).count() == 1
     page.locator("body").evaluate("(e) => document.activeElement.blur()")
     page.keyboard.press("Tab")
     # Explicitly test skip from a fresh page.
@@ -112,6 +114,8 @@ def check_page(browser, width, scheme):
             page.screenshot(path=RESULTS / f"expertise-{scheme}.png", animations="disabled")
     for summary in page.locator("main details summary").all():
         summary.click()
+        assert summary.locator(".when-open").is_visible()
+        assert not summary.locator(".when-closed").is_visible()
     assert page.locator("main details[open]").count() == 7
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#contact h2").inner_text() == "Get in touch"
@@ -119,12 +123,16 @@ def check_page(browser, width, scheme):
     assert page.locator("#contact .profile-chip").count() == 3
     assert all(link.inner_text().startswith("@") for link in page.locator("#contact .profile-chip").all())
     assert page.get_by_role("link", name="Send email").get_attribute("href").startswith("mailto:")
+    assert page.locator(".email-address").get_attribute("href").startswith("mailto:")
     for network in ("LinkedIn", "GitHub", "Instagram"):
         link = page.locator("#contact").get_by_role("link", name=network, exact=False)
         assert link.is_visible()
         assert link.get_attribute("href").startswith("https://")
+    page.add_init_script("window.print = () => { window.__printCalled = true; };")
     page.goto(BASE + "/print/")
     assert background() == EXPECTED["light"]
+    page.get_by_role("button", name="Print / Save PDF").click()
+    assert page.evaluate("window.__printCalled === true")
     assert page.locator("article li:visible").count() == 31
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
