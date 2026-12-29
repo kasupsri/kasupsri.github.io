@@ -8,11 +8,11 @@ import { Badge } from "./ui/badge";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
 import ProfileLinks from "./ProfileLinks.astro";
-import { ArrowDown, ArrowUpRight, ArrowUp, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike } from "lucide-react";
 
 interface Props { cv?: boolean }
 const { cv = false } = Astro.props;
-const { basics:b, work, skills, certificates, education, interests, languages } = resume;
+const { basics:b, work, skills, certificates, education, interests } = resume;
 const primaryProfiles = b.profiles.filter(profile => featuredProfiles.some(network => network === profile.network));
 const featuredSkills = expertiseCards.flatMap(card => {
   const skill = skills.find(item => item.name === card.name);
@@ -23,6 +23,8 @@ const intro = heroIntro;
 const date = (value:string) => value.length === 4 ? value :
   new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
 const mail = "mailto:" + b.email;
+const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
+
 ---
 <!doctype html>
 <html lang="en" class:list={{ "cv-document": cv }}>
@@ -115,19 +117,24 @@ const mail = "mailto:" + b.email;
           <p class="company">{e.institution}</p>
           <p>{e.summary}</p>
         </div>)}
-        <h3>Languages</h3>
-        {languages.map(l=><p>{l.language} · {l.fluency}</p>)}
       </div>
       <div>
         <h2>Certificates</h2>
         {certificates.map(c=><a class="cert" href={c.url}>
-          <span>{c.name}<small>{c.issuer}</small></span><ArrowUpRight />
+          <span>{c.name}<small>{c.issuer}</small></span><ArrowUpRight aria-hidden="true" />
         </a>)}
       </div>
     </section>
     <section id="interests">
       <h2>Interests</h2>
-      <p>{interests.map(i=>i.name).join(" · ")}</p>
+      {cv ? <p>{interests.map(i=>i.name).join(" · ")}</p> : (
+        <ul class="interests-list">
+          {interests.map(interest => {
+            const Icon = interestIcons[interest.name as keyof typeof interestIcons];
+            return <li>{Icon && <Icon aria-hidden="true" />}<span>{interest.name}</span></li>;
+          })}
+        </ul>
+      )}
     </section>
     {!cv && <section id="contact" class="contact-section">
       <Card className="contact-card">

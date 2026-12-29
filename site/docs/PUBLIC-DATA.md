@@ -1,6 +1,6 @@
 # Publishing résumé data
 
-The sole public input is `src/data/resume.public.json`. Everything in it must be safe to publish, including fields omitted from a view. The current snapshot contains one profile with three social links, six roles with 31 highlights, one degree, six certificates, eleven skill groups, one language and three interests. Projects are empty. The portrait uses the local path from the profile image URL. Claims and figures come from the published profile and have not been independently verified.
+The sole public input is `src/data/resume.public.json`. Everything in it must be safe to publish, including fields omitted from a view. The current snapshot contains one profile with three social links, six roles with 31 highlights, one degree, six certificates, eleven skill groups and three interests. The owner removed language proficiency from this public data contract. Projects are empty. The portrait uses the local path from the profile image URL. Claims and figures come from the published profile and have not been independently verified.
 
 Run `npm run build`, `npm run check` and `npm test` from site, in that order. The build checks both the installed JSON Resume schema with Ajv and the strict Zod contract in scripts/validate-data.mjs. The latter limits fields at every level, accepts calendar dates at published precision, requires clean HTTPS links and blocks common credential patterns. Nonempty projects require a reviewed schema and rendering change. Page tests inspect dist after a build.
 

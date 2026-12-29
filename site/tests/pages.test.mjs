@@ -12,6 +12,8 @@ for (const path of ["index.html", "print/index.html"]) {
       const html = readFileSync(file, "utf8");
       assert.doesNotMatch(html, /astro-island|<!--|tabindex="-1"/);
       assert.equal(html.match(/<h1>/g)?.length, 1);
+      assert.doesNotMatch(html, /English · Professional/);
+      assert.ok(!("languages" in data));
       assert.match(html, /<a href="#main"[^>]*>Skip to content/);
       for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
         assert.ok(html.includes('id="' + target + '"'), target);

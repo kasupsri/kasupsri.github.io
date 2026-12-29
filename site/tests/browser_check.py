@@ -118,10 +118,24 @@ def check_page(browser, width, scheme):
         assert not summary.locator(".when-closed").is_visible()
     assert page.locator("main details[open]").count() == 7
     assert page.locator("article li:visible").count() == 31
+    assert page.locator("#interests .interests-list li").count() == 3
+    assert page.locator("#interests .interests-list svg").count() == 3
     assert page.locator("#contact h2").inner_text() == "Get in touch"
+    certificates = page.locator("main a.cert")
+    assert certificates.count() == 6
+    for certificate in certificates.all():
+        assert certificate.get_attribute("href").startswith("https://")
+        assert certificate.locator("svg").count() == 1
+        assert certificate.evaluate("(e)=>getComputedStyle(e).borderBottomWidth") == "0px"
+    certificates.first.hover()
+    assert certificates.first.evaluate("(e)=>getComputedStyle(e).textDecorationLine") == "none"
     assert page.locator("#contact .profile-icon-svg").count() == 3
     assert page.locator("#contact .profile-chip").count() == 3
     assert all(link.inner_text().startswith("@") for link in page.locator("#contact .profile-chip").all())
+    chip_boxes = [link.bounding_box() for link in page.locator("#contact .profile-chip").all()]
+    assert all(abs(box["x"] - chip_boxes[0]["x"]) < 1 for box in chip_boxes)
+    assert all(abs(box["width"] - chip_boxes[0]["width"]) < 1 for box in chip_boxes)
+    assert all(b["y"] >= a["y"] + a["height"] for a,b in zip(chip_boxes,chip_boxes[1:]))
     assert page.get_by_role("link", name="Send email").get_attribute("href").startswith("mailto:")
     assert page.locator(".email-address").get_attribute("href").startswith("mailto:")
     for network in ("LinkedIn", "GitHub", "Instagram"):

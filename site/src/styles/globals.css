@@ -446,10 +446,17 @@ li::marker {
 }
 .cert {
   justify-content: space-between;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 13px 12px;
+  border-radius: 12px;
   font-weight: 600;
+  text-decoration: none;
 }
+a.cert:hover {
+  background: var(--muted);
+  text-decoration: none;
+}
+.cert:focus-visible { background: var(--muted); }
+.cert svg { flex-shrink: 0; }
 small {
   display: block;
   font-size: 14px;
@@ -457,6 +464,28 @@ small {
 }
 #interests h2 { margin-bottom: 12px; }
 #interests > p { font-size: 18px; }
+.interests-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+.interests-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  color: var(--muted-foreground);
+}
+.interests-list svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.65;
+  color: var(--foreground);
+}
 .contact-card {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -477,15 +506,15 @@ small {
 }
 .contact-actions { margin: 18px 0 0; }
 .contact-profiles h3 { margin-bottom: 16px; font-size: 18px; }
-.profile-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile-chips { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .contact-profiles .profile-chip {
   display: inline-flex;
   align-items: center;
   gap: 9px;
   min-height: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--muted);
   color: var(--foreground);
   font-weight: 600;

@@ -63,7 +63,6 @@ const publicOnly = object({
   ),
   certificates: z.array(object({ name: text, issuer: text, url })),
   skills: z.array(object({ name: text, keywords: z.array(text).min(1) })),
-  languages: z.array(object({ language: text, fluency: text })),
   interests: z.array(object({ name: text, keywords: z.array(text) })),
   projects: z.array(z.never()).optional(),
 });
