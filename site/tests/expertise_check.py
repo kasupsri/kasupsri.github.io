@@ -18,10 +18,16 @@ def check(browser, width, theme):
     area = page.locator("#expertise")
     assert area.locator(".skill:visible").count() == len(EXPECTED)
     actual = {
-        card.locator("h4").inner_text(): card.locator(".stack-keywords li").all_text_contents()
+        card.get_attribute("data-skill-name"): card.locator(".stack-keywords li").all_text_contents()
         for card in area.locator(".skill").all()
     }
     assert actual == EXPECTED
+    principles = area.locator(".principles-card")
+    assert principles.locator("h4").inner_text() == "How I work"
+    assert principles.locator(".principle h5").all_text_contents() == [
+        "Design for change", "Build with confidence", "Deliver iteratively",
+    ]
+    assert principles.locator(".principle .technology-logo").count() == 3
     assert area.locator(".stack-group-label").count() == 3
     assert area.locator(".stack-featured .skill").count() == 2
     assert area.locator(".stack-practice .skill").count() == 3

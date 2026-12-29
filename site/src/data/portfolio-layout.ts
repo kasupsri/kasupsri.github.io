@@ -1,4 +1,4 @@
-import { Braces, Server, PanelsTopLeft, Workflow, Activity, Cloud, Database, ShieldCheck, ListChecks, Sparkles, Wrench } from "lucide-react";
+import { Braces, Server, PanelsTopLeft, Workflow, Activity, Cloud, Database, ShieldCheck, ListChecks, Sparkles, Wrench, Layers, FlaskConical, GitMerge } from "lucide-react";
 
 // Presentation only. Career facts remain in the validated JSON Resume.
 export const heroIntro = "I build scalable, cloud-native systems across healthcare, finance and enterprise, with 13+ years of software engineering experience.";
@@ -39,3 +39,25 @@ export const skillDescriptions: Record<string, string> = {
   "AI-assisted Development": "Use AI-assisted workflows for coding, refactoring, testing and documentation.",
   "Tooling & Productivity": "Support code quality, API diagnostics and collaborative engineering workflows.",
 };
+
+// Each pillar explains existing résumé practices; it is not a new credential.
+export const practicePillars = [
+  {
+    title: "Design for change",
+    icon: Layers,
+    description: "Separate responsibilities and model the domain so systems can evolve.",
+    keywords: ["Domain-Driven Design (DDD)", "Clean Architecture", "Microservices"],
+  },
+  {
+    title: "Build with confidence",
+    icon: FlaskConical,
+    description: "Use tests to guide implementation, catch regressions and make refactoring safer.",
+    keywords: ["Test-Driven Development (TDD)"],
+  },
+  {
+    title: "Deliver iteratively",
+    icon: GitMerge,
+    description: "Keep delivery repeatable and improve in small, collaborative increments.",
+    keywords: ["CI/CD", "Agile (Scrum/Kanban)"],
+  },
+] as const;

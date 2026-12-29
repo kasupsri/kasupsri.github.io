@@ -482,6 +482,48 @@ h3 {
   padding: 24px clamp(24px, 3vw, 36px);
 }
 .stack-practice .stack-visual { align-content: center; }
+/* A method is not another technology: give the principles a clear visual flow. */
+.stack-practice .skill.principles-card {
+  display: block;
+}
+.principles-heading { margin-bottom: 24px; }
+.principles-heading h4 { font-size: clamp(24px, 2.7vw, 31px); }
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 4vw, 46px);
+}
+.principle .principle-mark {
+  margin-bottom: 13px;
+  color: var(--primary);
+}
+.principle .technology-logo { stroke-width: 1.55; }
+.principle h5 {
+  margin: 0 0 8px;
+  color: var(--foreground);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.principle .stack-keywords { margin-top: 10px; }
+@media (max-width: 860px) {
+  .principles-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .principle {
+    display: grid;
+    grid-template-columns: 45px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .principle .principle-mark { margin: 0; width: 45px; height: 45px; }
+  .principle .technology-logo { width: 34px; height: 34px; }
+}
+@media print {
+  .principles-grid, .principle { display: block; }
+  .principle-mark { display: none !important; }
+}
+
 @media (min-width: 641px) {
   .stack-practice .stack-visual[data-mark-count="9"] {
     display: grid;

@@ -70,3 +70,8 @@ References reviewed: [Brittany Chiang](https://brittanychiang.com/) (concise cap
 Visual pass: enlarged the .NET wordmark, balanced the six cloud marks on narrow displays, and grouped supporting practices into one editorial panel to avoid repeating eleven boxed cards.
 
 Verification: 17 static tests; 12 full Chromium viewport/theme checks; 8 Chromium/Firefox motion checks; 24 final atlas viewport/theme/engine combinations; seven final axe states with zero violations (open-menu contrast manual-review caveat unchanged); no dependency additions. Safari/iPhone verification remains separate.
+
+### Engineering principles refinement
+Reviewed [Marc Nitzsche's guiding principles](https://www.marcnitzsche.de/portfolio/), [Vitor Sachini's delivery approach](https://www.vitorsachini.me/) and [Raghav Desai's How I Work section](https://raghavrd.github.io/portfolio/). The principle is to show how the engineer thinks and delivers, not repeat a checklist of methodologies. The existing Practices group is now a distinct How I work block: Design for change, Build with confidence, Deliver iteratively. It has three meaningful line icons, compact descriptions, exact original résumé keywords, no fake metrics or newly claimed credentials. The source JSON and CV are unchanged.
+
+Verified 17 static tests, 24 targeted responsive/theme/browser combinations, seven axe states with zero violations, four animated deep-link checks, plus visual inspection on desktop and mobile.

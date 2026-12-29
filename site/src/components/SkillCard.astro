@@ -23,7 +23,7 @@ const marks = skill.keywords.flatMap(keyword => {
   return [{ keyword, mark, mask }];
 });
 ---
-<Card className={`skill stack-card${featured ? " stack-card-featured" : ""}`}>
+<Card className={`skill stack-card${featured ? " stack-card-featured" : ""}`} data-skill-name={skill.name}>
   <div class="stack-visual" data-mark-count={marks.length} aria-hidden="true">
     {marks.length ? marks.map(({keyword, mark, mask}) => (
       <span class="stack-mark" data-mark={keyword}>

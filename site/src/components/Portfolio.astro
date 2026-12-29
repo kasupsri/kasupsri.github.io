@@ -5,6 +5,7 @@ import { heroIntro, featuredProfiles, expertiseGroups } from "../data/portfolio-
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import SkillCard from "./SkillCard.astro";
+import EngineeringPractices from "./EngineeringPractices.astro";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
 import ProfileLinks from "./ProfileLinks.astro";
@@ -113,7 +114,7 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
             <div class="stack-group">
               <h3 class="stack-group-label">{group.label}</h3>
               <div class:list={["grid-skills", {"stack-featured": group.featured, "stack-practice": group.label === "Engineering practice"}]}>
-                {group.cards.map(({skill, icon}) => skill && <SkillCard skill={skill} icon={icon} featured={group.featured} />)}
+                {group.cards.map(({skill, icon}) => skill && (skill.name === "Practices" ? <EngineeringPractices skill={skill} /> : <SkillCard skill={skill} icon={icon} featured={group.featured} />))}
               </div>
             </div>
           ))}
