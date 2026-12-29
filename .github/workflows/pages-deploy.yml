@@ -1,71 +1,90 @@
-name: "Build and Deploy to GitHub Pages"
+name: Portfolio CI and GitHub Pages
+
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches:
-      - main
-    paths-ignore:
-      - .gitignore
-      - README.md
-      - LICENSE
-      - Gemfile.lock
- 
-  # Allows you to run this workflow manually from the Actions tab
+    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# No PR or build receives publishing permissions.
+permissions: {}
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
- 
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: site
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
- 
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v4
- 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          ruby-version: 3 # reads from a '.ruby-version' or '.tools-version' file if 'ruby-version' is omitted
-          bundler-cache: true
-
-      - name: Install test dependencies
-        run: gem install html-proofer
- 
-      - name: Build site
-        run: bundle exec jekyll b -d "_site${{ steps.pages.outputs.base_path }}"
-        env:
-          JEKYLL_ENV: "production"
-
-      - name: Run html-proofer test
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --no-audit
+      - name: Validate data, build and test artifact
         run: |
-          SITE_PATH="_site${{ steps.pages.outputs.base_path }}"
-          htmlproofer "$SITE_PATH" --disable-external
-
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v3
+          npm run build
+          npm run check
+          npm test
+      - name: Install pinned browser tests
+        run: |
+          python3 -m venv .ci-venv
+          .ci-venv/bin/python -m pip install --disable-pip-version-check -r tests/requirements.txt
+          .ci-venv/bin/python -m playwright install --with-deps chromium firefox webkit
+      - name: Responsive, motion, accessibility and security tests
+        run: |
+          python3 -m http.server 4321 --bind 127.0.0.1 --directory dist >/tmp/portfolio-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4321/ >/dev/null; then break; fi
+            sleep 1
+          done
+          .ci-venv/bin/python tests/browser_check.py
+          .ci-venv/bin/python tests/expertise_check.py
+          .ci-venv/bin/python tests/motion_check.py
+          PORTFOLIO_BROWSER=firefox .ci-venv/bin/python tests/motion_check.py
+          .ci-venv/bin/python tests/accessibility_check.py
+          .ci-venv/bin/python tests/release_security_check.py
+          .ci-venv/bin/python tests/webkit_check.py
+      - name: Dependency security gate
+        # Blocks every new/changed finding; exact owner-approved build-only exception expires in 30 days.
+        run: npm run audit:release
+      - name: Upload only the validated static site
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: "_site${{ steps.pages.outputs.base_path }}"
-    
+          path: site/dist
+          retention-days: 1
+
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy validated Pages artifact
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

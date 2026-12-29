@@ -1,0 +1,97 @@
+---
+import { Menu, X, Sun, Moon, FileText, Printer } from "lucide-react";
+import { Button } from "./ui/button";
+import ProfileLinks from "./ProfileLinks.astro";
+
+interface Props { name: string; cv?: boolean; profiles: { network: string; username: string; url: string }[] }
+const { name, cv = false, profiles } = Astro.props;
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#expertise", label: "Expertise" },
+  { href: "#contact", label: "Contact" },
+];
+---
+<header class="site-header">
+  {cv ? <nav class="cv-nav" aria-label="Primary">
+    <a href="/">← Portfolio</a>
+    <button type="button" class="cv-print" id="cv-print" hidden><Printer aria-hidden="true" /> Print / Save PDF</button>
+  </nav> : (
+    <nav class="portfolio-nav" aria-label="Primary">
+      <div class="header-identity">
+        <a class="brand" href="#top" aria-label={name}>{name.split(" ")[0]}<i>.</i></a>
+        <ProfileLinks profiles={profiles} className="header-socials" />
+      </div>
+      <div class="nav-links desktop-links">
+        {links.map(link => <a href={link.href}>{link.label}</a>)}
+      </div>
+      <div class="nav-actions">
+        <Button href="/print/" variant="outline" className="nav-cv desktop-cv"><FileText aria-hidden="true" />CV</Button>
+        <button type="button" class="theme-switch" id="theme-switch" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode" hidden>
+          <Sun className="theme-sun" aria-hidden="true" />
+          <Moon className="theme-moon" aria-hidden="true" />
+        </button>
+        <details class="header-disclosure mobile-menu">
+          <summary aria-label="Navigation menu" title="Navigation menu">
+            <Menu className="menu-open-icon" aria-hidden="true" />
+            <X className="menu-close-icon" aria-hidden="true" />
+          </summary>
+          <div class="header-panel mobile-links">
+            {links.map(link => <a href={link.href}>{link.label}</a>)}
+            <a href="/print/">View CV <FileText aria-hidden="true" /></a>
+          </div>
+        </details>
+      </div>
+    </nav>
+  )}
+</header>
+{!cv && <script is:inline>
+  const themeSwitch = document.getElementById("theme-switch");
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const mobileMenu = document.querySelector(".mobile-menu");
+  function isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === "dark" : media.matches;
+  }
+  function syncSwitch() {
+    if (!themeSwitch) return;
+    const dark = isDark();
+    themeSwitch.setAttribute("aria-checked", String(dark));
+    themeSwitch.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  if (themeSwitch) {
+    syncSwitch();
+    themeSwitch.hidden = false;
+    themeSwitch.addEventListener("click", () => {
+      const theme = isDark() ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem("portfolio-theme", theme); } catch {}
+      syncSwitch();
+    });
+    media.addEventListener("change", syncSwitch);
+  }
+  function closeMenu(returnFocus = false) {
+    mobileMenu.open = false;
+    if (returnFocus) mobileMenu.querySelector("summary")?.focus({ preventScroll: true });
+  }
+  if (mobileMenu) {
+    mobileMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && mobileMenu.open) {
+        event.preventDefault();
+        closeMenu(true);
+      }
+    });
+    mobileMenu.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMenu()));
+    document.addEventListener("pointerdown", event => {
+      if (mobileMenu.open && !mobileMenu.contains(event.target)) closeMenu();
+    });
+  }
+</script>}
+
+{cv && <script is:inline>
+  const printButton = document.getElementById("cv-print");
+  if (printButton) {
+    printButton.hidden = false;
+    printButton.addEventListener("click", () => window.print());
+  }
+</script>}

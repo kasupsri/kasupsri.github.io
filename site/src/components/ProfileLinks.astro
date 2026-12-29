@@ -1,0 +1,14 @@
+---
+import ProfileIcon from "./ProfileIcon.astro";
+
+interface Props {
+  profiles: { network: string; username: string; url: string }[];
+  className: string;
+}
+const { profiles, className } = Astro.props;
+---
+<div class:list={["profile-links", className]} role="group" aria-label="Social profiles">
+  {profiles.map(profile => <a href={profile.url} aria-label={profile.network + " profile"} title={profile.network}>
+    <ProfileIcon network={profile.network} />
+  </a>)}
+</div>

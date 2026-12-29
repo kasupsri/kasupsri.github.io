@@ -1,0 +1,295 @@
+{
+  "basics": {
+    "name": "Kasup Sri Bandara",
+    "label": "Senior Software Engineer",
+    "image": "https://kasup.dev/assets/images/profile.jpg",
+    "email": "kasup.bandara@gmail.com",
+    "url": "https://kasup.dev",
+    "summary": "I specialise in .NET microservices, React and Angular applications, and distributed architectures on Azure. My focus is maintainable software, system reliability, performance and mentoring engineering teams.",
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "kasup",
+        "url": "https://www.linkedin.com/in/kasup/"
+      },
+      {
+        "network": "GitHub",
+        "username": "kasupsri",
+        "url": "https://github.com/kasupsri"
+      },
+      {
+        "network": "Instagram",
+        "username": "kasupsri",
+        "url": "https://www.instagram.com/kasupsri/"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "Rauland Australia, Melbourne",
+      "position": "Product Development Engineer",
+      "startDate": "2023-04",
+      "summary": "Rauland is a leading healthcare technology provider serving 400+ Australian healthcare organizations with mission-critical communication and workflow solutions.",
+      "highlights": [
+        "Designed and developed 9+ .NET Core microservices for the Reach Duress System using Clean Architecture, powering mobile & web clients with scalable, event-driven APIs handling 10,000+ daily nurse-call events.",
+        "Refactored and extended core services, optimizing database queries and improving reliability to cut API latency by 35%, while enforcing consistent coding and architectural standards.",
+        "Developed reusable NuGet packages and defined event-bus contracts (MQTT, RabbitMQ) to enable real-time communication across 15+ distributed services, reducing integration effort by 40%.",
+        "Enhanced clinician-facing SPAs (React/Angular) with secure authentication and modular UI components, reducing onboarding time by 30% and improving workflow efficiency.",
+        "Contributed to architecture design, documentation, and code reviews; increased test coverage by 25% and improved defect turnaround through structured observability and QA collaboration.",
+        "Partnered with DevOps to containerize and automate deployments via GitLab CI/CD, accelerating release cycles by 30%.",
+        "Won \"Best Pitch\" – Rauland Hackday 2023 for CareNet, a wearable remote-vitals monitoring prototype delivered in 48 hours."
+      ]
+    },
+    {
+      "name": "PALO-IT, Singapore",
+      "position": "Senior Software Engineer",
+      "startDate": "2022-02",
+      "endDate": "2023-03",
+      "summary": "PALO IT is a global innovation consultancy helping enterprises adopt Agile methodologies, modern engineering, and DevOps practices to drive digital transformation.",
+      "highlights": [
+        "Led a cross-functional team of 8 engineers across Singapore, Vietnam, and India, collaborating closely with product owners, data analysts, and operations teams to align technical delivery with business goals.",
+        "Implemented a machine-learning-based matchmaking engine, improving user routing accuracy and driving a 30% reduction in misdirected customer queries while increasing site engagement.",
+        "Designed and developed 10+ backend microservices and frontend applications using TypeScript for the Dealcierge project at Standard Chartered Ventures.",
+        "Mentored 6 junior developers, improving productivity and achieving top performance ratings through hands-on guidance and code reviews.",
+        "Introduced code-quality review sessions, reducing SonarQube-detected bugs by 25% and elevating system maintainability.",
+        "Built Clean Architecture microservices (.NET Core) for the IHiS Health Discovery project, enabling more than 1.3 million vital sign submissions since its launch in 2022.",
+        "Developed a Cron-based scheduling service generating automated alerts for 24,000+ users, improving system responsiveness and reliability."
+      ]
+    },
+    {
+      "name": "Celiveo Pvt Ltd, Singapore",
+      "position": "Senior Software Engineer",
+      "startDate": "2017-11",
+      "endDate": "2022-01",
+      "summary": "Celiveo is an enterprise print management and security software company providing solutions for secure document release and access management.",
+      "highlights": [
+        "Modernized solution architecture and migrated legacy ASP.NET systems to Azure and .NET Core microservices, improving product performance by 30% and enabling full cloud readiness.",
+        "Implemented SOLID design principles and refactored core components to enhance maintainability, scalability, and code consistency across distributed systems.",
+        "Streamlined the development lifecycle by introducing branching strategies, CI/CD pipelines (Azure DevOps), and code quality tools (SonarQube), cutting build times by 50% and improving release reliability.",
+        "Supervised the R&D team throughout product releases, performing code reviews, defect analysis, and client deployment coordination to ensure smooth production rollouts.",
+        "Optimized SQL database structure and queries, boosting system stability and performance by 25%.",
+        "Established data security and compliance standards, increasing client satisfaction and contributing to a 50% rise in repeat business."
+      ]
+    },
+    {
+      "name": "NCS Pvt Ltd, Singapore",
+      "position": "System Analyst (.NET)",
+      "startDate": "2016-10",
+      "endDate": "2017-10",
+      "summary": "NCS is a leading information and communications technology service provider offering end-to-end IT solutions for government and commercial sectors in the APAC region.",
+      "highlights": [
+        "Expanded the Singapore Government-Paid Leave System to include the Adoption Leave Scheme, successfully supporting the nationwide rollout and policy adoption.",
+        "Developed SSIS data synchronization packages to integrate with government backend services, eliminating 100% of manual data entry errors and improving data accuracy.",
+        "Deployed applications across client environments and trained QA teams, increasing client satisfaction and reducing post-deployment issues by 40%."
+      ]
+    },
+    {
+      "name": "Hitachi Digital Payment Solutions Ltd, Sri Lanka",
+      "position": "Senior Software Engineer",
+      "startDate": "2013-03",
+      "endDate": "2016-10",
+      "summary": "Hitachi DPS delivers cutting-edge payment and banking solutions with a focus on financial technology products, including ATM, POS, and digital banking systems.",
+      "highlights": [
+        "Developed ATM software compliant with CEN XFS standards, successfully deployed across multiple banking clients.",
+        "Integrated software across multi-vendor ATM models, expanding hardware compatibility and increasing product offerings by 30%.",
+        "Conducted security analysis and ensured full PCI-DSS compliance, achieving official certification across all applicable modules.",
+        "Planned and supervised ATM software deployments, delivering 100% on-time releases and reducing post-deployment issues by 40%.",
+        "Collaborated with offshore engineering teams to implement new features, reducing feature delivery time by 30% and improving communication efficiency by 20%."
+      ]
+    },
+    {
+      "name": "Virtusa Pvt Ltd, Sri Lanka",
+      "position": "Associate Technology Engineer",
+      "startDate": "2012-03",
+      "endDate": "2013-02",
+      "summary": "Virtusa is a global provider of digital business strategy, digital engineering, and IT services and solutions, serving Global 2000 enterprises and software vendors.",
+      "highlights": [
+        "Enhanced the Citibank Self-Service web application, enabling customer inquiries and complaints from multiple channels and improving satisfaction by 25%.",
+        "Upgraded Citibank transaction modules, ensuring a 100% successful rollout of new transaction types across the platform.",
+        "Collaborated with offshore U.S. teams on API configuration and system integration, reducing development and integration time by 30%."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Curtin University of Technology, Australia",
+      "studyType": "Bachelor of Science",
+      "area": "Information Technology",
+      "startDate": "2009",
+      "endDate": "2012"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Professional Scrum Developer™ I (PSD I)",
+      "issuer": "Scrum.org",
+      "url": "https://www.credly.com/badges/c081bacf-d721-43e4-9708-72ca9106d974/public_url"
+    },
+    {
+      "name": "Microsoft Certified Azure Developer Associate",
+      "issuer": "Microsoft",
+      "url": "https://www.credly.com/badges/b2e771da-ae28-4adc-8880-a4625245337c"
+    },
+    {
+      "name": "Microsoft Certified Solutions Developer - App Builder",
+      "issuer": "Microsoft",
+      "url": "https://www.credly.com/badges/ae2ffeab-89f7-4aeb-b520-185476e0afcf"
+    },
+    {
+      "name": "Microsoft Certified Solutions Associate - Web Applications",
+      "issuer": "Microsoft",
+      "url": "https://www.credly.com/badges/9b512ec9-8087-4d29-ab11-db11871fada9/public_url"
+    },
+    {
+      "name": "Programming with Google Go",
+      "issuer": "Coursera",
+      "url": "https://coursera.org/share/78692e6adc65c5983d6073749e883315"
+    },
+    {
+      "name": "Full Stack Web Development with Angular",
+      "issuer": "Coursera",
+      "url": "https://coursera.org/share/b3c13c67d8865797bd296c21329f4c30"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Languages",
+      "keywords": [
+        "C#",
+        "TypeScript",
+        "SQL",
+        "Go",
+        "Python",
+        "JavaScript"
+      ]
+    },
+    {
+      "name": "Backend",
+      "keywords": [
+        ".NET Core",
+        "ASP.NET Core",
+        "REST APIs",
+        "OpenAPI/Swagger",
+        "gRPC",
+        "Entity Framework Core"
+      ]
+    },
+    {
+      "name": "Frontend",
+      "keywords": [
+        "React",
+        "Angular (SPA, enterprise-scale)",
+        "HTML5",
+        "CSS/SASS"
+      ]
+    },
+    {
+      "name": "Messaging & Eventing",
+      "keywords": [
+        "Kafka",
+        "RabbitMQ",
+        "MQTT",
+        "Azure Service Bus",
+        "Event Hubs"
+      ]
+    },
+    {
+      "name": "Observability",
+      "keywords": [
+        "OpenTelemetry",
+        "Serilog",
+        "Prometheus",
+        "Grafana",
+        "Jaeger",
+        "Application Insights"
+      ]
+    },
+    {
+      "name": "Cloud & DevOps",
+      "keywords": [
+        "Azure (AKS, Functions, App Service, Event Grid, Key Vault)",
+        "AWS (EKS, Lambda, API Gateway)",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "GitLab CI/CD",
+        "Azure DevOps"
+      ]
+    },
+    {
+      "name": "Databases & Caching",
+      "keywords": [
+        "SQL Server",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis"
+      ]
+    },
+    {
+      "name": "Security",
+      "keywords": [
+        "OAuth2",
+        "OpenID Connect",
+        "Keycloak",
+        "JWT",
+        "mTLS"
+      ]
+    },
+    {
+      "name": "Practices",
+      "keywords": [
+        "Domain-Driven Design (DDD)",
+        "Clean Architecture",
+        "Microservices",
+        "Test-Driven Development (TDD)",
+        "CI/CD",
+        "Agile (Scrum/Kanban)"
+      ]
+    },
+    {
+      "name": "AI-assisted Development",
+      "keywords": [
+        "ChatGPT",
+        "Cursor",
+        "Azure OpenAI APIs",
+        "GitHub Copilot Enterprise",
+        "Structured prompting for code generation",
+        "Refactoring",
+        "Test creation",
+        "Documentation",
+        "Architectural reasoning"
+      ]
+    },
+    {
+      "name": "Tooling & Productivity",
+      "keywords": [
+        "Visual Studio",
+        "VS Code",
+        "Postman",
+        "Fiddler",
+        "Swagger UI",
+        "Git (GitHub/GitLab/Bitbucket)",
+        "Azure Monitor",
+        "SonarQube",
+        "Notion",
+        "Jira",
+        "Confluence"
+      ]
+    }
+  ],
+  "interests": [
+    {
+      "name": "Photography",
+      "keywords": []
+    },
+    {
+      "name": "Hiking",
+      "keywords": []
+    },
+    {
+      "name": "Cycling",
+      "keywords": []
+    }
+  ],
+  "projects": []
+}

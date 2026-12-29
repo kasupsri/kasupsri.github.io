@@ -1,0 +1,332 @@
+---
+import "../styles/globals.css";
+import resume from "../data/resume.public.json";
+import { heroIntro, featuredProfiles, expertiseGroups } from "../data/portfolio-layout";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import SkillCard from "./SkillCard.astro";
+import EngineeringPractices from "./EngineeringPractices.astro";
+import PortfolioHeader from "./PortfolioHeader.astro";
+import ProfileIcon from "./ProfileIcon.astro";
+import ProfileLinks from "./ProfileLinks.astro";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Globe, Camera, Mountain, Bike, ChevronDown } from "lucide-react";
+
+interface Props { cv?: boolean }
+const { cv = false } = Astro.props;
+const { basics:b, work, skills, certificates, education, interests } = resume;
+const primaryProfiles = b.profiles.filter(profile => featuredProfiles.some(network => network === profile.network));
+const stackGroups = expertiseGroups.map(group => ({
+  ...group,
+  cards: group.cards.map(card => ({
+    ...card,
+    skill: skills.find(item => item.name === card.name),
+  })),
+}));
+const missingSkills = skills.filter(skill => !stackGroups.some(group => group.cards.some(card => card.name === skill.name)));
+const renderedNames = stackGroups.flatMap(group => group.cards.map(card => card.name));
+if (missingSkills.length || new Set(renderedNames).size !== renderedNames.length || stackGroups.some(group => group.cards.some(card => !card.skill))) {
+  throw new Error("Expertise layout must cover each published skill group");
+}
+const intro = heroIntro;
+const date = (value:string) => value.length === 4 ? value :
+  new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
+const mail = "mailto:" + b.email;
+const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
+---
+<!doctype html>
+<html lang="en" class:list={{ "cv-document": cv }}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>{b.name} — {cv ? "CV · " : ""}{b.label}</title>
+  <meta name="description" content={cv ? b.summary : intro} />
+  <meta name="referrer" content="no-referrer" />
+  {!cv && <>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${b.name} · ${b.label}`} />
+    <meta property="og:description" content={intro} />
+    <meta property="og:url" content={b.url} />
+    <meta property="og:image" content={b.image} />
+    <meta name="twitter:card" content="summary" />
+  </>}
+  <link rel="canonical" href={new URL(Astro.url.pathname, b.url)} />
+  {cv && <meta name="robots" content="noindex" />}
+  {!cv && <script is:inline>
+    try {
+      const preference = localStorage.getItem("portfolio-theme");
+      if (preference === "light" || preference === "dark") {
+        document.documentElement.dataset.theme = preference;
+      }
+    } catch {}
+  </script>}
+</head>
+<body class:list={{cv}} id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  <PortfolioHeader name={b.name} cv={cv} profiles={b.profiles} />
+  <main id="main">
+    {cv ? <>
+      <h1>{b.name}</h1>
+      <strong>{b.label}</strong>
+      <ul class="cv-contacts" aria-label="Contact information">
+        <li><a href={mail}><Mail aria-hidden="true" /><span>{b.email}</span></a></li>
+        <li><a href={b.url}><Globe aria-hidden="true" /><span>{b.url.replace(/^https:\/\//, "")}</span></a></li>
+        {primaryProfiles.map(p => <li><a href={p.url}><ProfileIcon network={p.network} /><span>{p.url.replace(/^https:\/\//, "").replace(/^www\./, "").replace(/\/$/, "")}</span></a></li>)}
+      </ul>
+      <p>{intro}</p>
+      <p>{b.summary}</p>
+    </> :
+      <section class="hero">
+        <div>
+          <p class="role">{b.label}</p>
+          <h1>{b.name}<i>.</i></h1>
+          <p class="intro">{intro}</p>
+          <div class="actions">
+            <Button href="#experience" className="action">View experience <ArrowDown /></Button>
+            <Button href="/print/" variant="outline" className="action">View CV <ArrowUpRight /></Button>
+          </div>
+        </div>
+        <div class="hero-portrait">
+          <img src={new URL(b.image).pathname} alt={b.name} width="960" height="960" fetchpriority="high" />
+          <ProfileLinks profiles={b.profiles} className="hero-socials" />
+        </div>
+      </section>}
+    {!cv && <section id="about">
+      <h2>About me</h2>
+      <p class="about-summary">{b.summary}</p>
+    </section>}
+    <section id="experience">
+      <h2>Experience</h2>
+      <div class="timeline">
+        {!cv && <span class="timeline-progress" aria-hidden="true"></span>}
+      {work.map((job,index)=><article class="timeline-entry">
+        <p class="dates"><time datetime={job.startDate}>{date(job.startDate)}</time> – {job.endDate ? <time datetime={job.endDate}>{date(job.endDate)}</time> : "Present"}</p>
+        <div class="job">
+          <h3>{job.position}</h3>
+          <p class="company">{job.name}</p>
+          <p>{job.summary}</p>
+          <ul>{job.highlights.slice(0, job.endDate ? 1 : 2).map(item => <li>{item}</li>)}</ul>
+          {job.highlights.length > (job.endDate ? 1 : 2) && <details class="disclosure achievement-disclosure" id={`achievement-${index+1}`} open={cv}>
+            <summary>
+              <span class="when-closed">View {job.highlights.length - (job.endDate ? 1 : 2)} more achievements</span>
+              <span class="when-open">Show fewer achievements</span>
+              <span class="sr-only">at {job.name}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" />
+            </summary>
+            <div class="disclosure-content"><ul>{job.highlights.slice(job.endDate ? 1 : 2).map(item=><li>{item}</li>)}</ul></div>
+          </details>}
+        </div>
+      </article>)}
+      </div>
+    </section>
+    <section id="expertise">
+      <h2>{cv ? "Expertise" : "Technical expertise"}</h2>
+      {cv ? <div class="more">{skills.map(s => <p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}</div> : (
+        <div class="stack-atlas">
+          <p class="stack-intro">From backend systems to cloud delivery, the technologies and practices behind my work.</p>
+          {stackGroups.map(group => (
+            <div class="stack-group">
+              <h3 class="stack-group-label">{group.label}</h3>
+              <div class:list={["grid-skills", {"stack-featured": group.featured, "stack-practice": group.label === "Engineering practice"}]}>
+                {group.cards.map(({skill, icon}) => skill && (skill.name === "Practices" ? <EngineeringPractices skill={skill} /> : <SkillCard skill={skill} icon={icon} featured={group.featured} />))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+    <section class="learning">
+      <div>
+        <h2>Education</h2>
+        {education.map(e=><div>
+          <p class="dates">{e.startDate} – {e.endDate}</p>
+          <h3>{e.studyType}, {e.area}</h3>
+          <p class="company">{e.institution}</p>
+        </div>)}
+      </div>
+      <div>
+        <h2>Certificates</h2>
+        {certificates.map(c=><a class="cert" href={c.url}>
+          <span>{c.name}<small>{c.issuer}</small></span><ArrowUpRight aria-hidden="true" />
+        </a>)}
+      </div>
+    </section>
+    <section id="interests">
+      <h2>Interests</h2>
+      {cv ? <p>{interests.map(i=>i.name).join(" · ")}</p> : (
+        <ul class="interests-list">
+          {interests.map(interest => {
+            const Icon = interestIcons[interest.name as keyof typeof interestIcons];
+            return <li>{Icon && <Icon aria-hidden="true" />}<span>{interest.name}</span></li>;
+          })}
+        </ul>
+      )}
+    </section>
+    {!cv && <section id="contact" class="contact-section">
+      <Card className="contact-card">
+        <div class="contact-primary">
+          <h2>Get in touch</h2>
+          <p>Have a question or want to connect? Send me an email or find me online.</p>
+          <a class="email-address" href={mail}>{b.email}</a>
+          <div class="actions contact-actions">
+            <Button href={mail} className="action"><Mail aria-hidden="true" /> Send email <ArrowUpRight aria-hidden="true" /></Button>
+          </div>
+        </div>
+        <div class="contact-profiles">
+          <h3>Find me online</h3>
+          <div class="profile-chips">
+            {b.profiles.map(profile => <a class="profile-chip" href={profile.url}
+              aria-label={`${profile.network} profile @${profile.username}`} title={profile.network}>
+              <ProfileIcon network={profile.network} />
+              <span>@{profile.username}</span>
+            </a>)}
+          </div>
+        </div>
+      </Card>
+    </section>}
+  </main>
+  {!cv && <footer><span>© {b.name}</span><a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true" /></a></footer>}
+{!cv && <script is:inline>
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const timeline = document.querySelector(".timeline");
+  const entries = [...document.querySelectorAll(".timeline-entry")];
+  const visited = new WeakSet();
+  let frame = 0;
+  let observer;
+  let failed = false;
+
+  // Manual toggles always take precedence over automatic reveal.
+  for (const entry of entries) {
+    const disclosure = entry.querySelector("details");
+    disclosure?.addEventListener("toggle", () => visited.add(entry));
+  }
+
+  function canReveal(owner, detail) {
+    return detail && !visited.has(owner) &&
+      !detail.querySelector("summary")?.contains(document.activeElement);
+  }
+  function reveal(owner, detail, instant = false) {
+    if (!canReveal(owner, detail)) return;
+    visited.add(owner);
+    detail.dataset.autoOpen = "true";
+    if (instant) detail.dataset.instantOpen = "true";
+    detail.open = true;
+  }
+
+  // A fast scroll/anchor jump can pass several compact roles. Open the skipped
+  // entries above the reading band without animation and preserve the visible
+  // anchor, rather than force the reader to scroll through them again.
+  function revealPassed(items, anchor) {
+    if (!items.length) return;
+    const root = document.documentElement;
+    root.classList.add("stabilizing-scroll");
+    const before = anchor?.getBoundingClientRect().top;
+    items.forEach(({owner, detail}) => reveal(owner, detail, true));
+    if (anchor && before !== undefined) {
+      const delta = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+    }
+    requestAnimationFrame(() => root.classList.remove("stabilizing-scroll"));
+  }
+
+  function updateTimeline() {
+    frame = 0;
+    if (failed || !motion.matches || !timeline || !entries.length) return;
+    const band = window.innerHeight * .38;
+    const bounds = timeline.getBoundingClientRect();
+    const points = entries.map(entry => entry.getBoundingClientRect().top + 11);
+    const first = points[0], last = points[points.length - 1];
+    const length = Math.max(1, last - first);
+    const progress = Math.max(0, Math.min(1, (band - first) / length));
+
+    let latestPassed = -1;
+    for (let index = 0; index < points.length; index++) {
+      if (points[index] <= band) latestPassed = index;
+    }
+    const active = band <= bounds.bottom ? latestPassed : -1;
+    const anchorCandidate = entries[active]?.querySelector("h3") ??
+      document.elementFromPoint(window.innerWidth * .5, band);
+    const anchor = anchorCandidate?.closest("article, section, h1, h2, h3, p") ?? anchorCandidate;
+    const passed = [];
+    entries.forEach((entry, index) => {
+      const detail = entry.querySelector("details");
+      if (index <= latestPassed && index !== active && canReveal(entry, detail)) {
+        passed.push({owner: entry, detail});
+      }
+    });
+    if (passed.length) {
+      revealPassed(passed, anchor);
+      scheduleTimeline();
+      return;
+    }
+
+    timeline.setAttribute("data-motion", "");
+    timeline.style.setProperty("--timeline-length", length + "px");
+    timeline.style.setProperty("--timeline-progress", String(progress));
+    entries.forEach((entry, index) => entry.toggleAttribute("data-active", index === active));
+    if (active >= 0) reveal(entries[active], entries[active].querySelector("details"));
+
+  }
+
+  function disableMotion() {
+    observer?.disconnect();
+    document.documentElement.removeAttribute("data-portfolio-motion");
+    document.documentElement.classList.remove("stabilizing-scroll");
+    timeline?.removeAttribute("data-motion");
+    entries.forEach(entry => entry.removeAttribute("data-active"));
+  }
+  function scheduleTimeline() {
+    // CSS also observes the preference directly; don't rely on a media event
+    // being delivered during history restoration or a suspended tab.
+    if (!motion.matches || failed) {
+      disableMotion();
+      return;
+    }
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        try { updateTimeline(); }
+        catch {
+          failed = true;
+          frame = 0;
+          disableMotion();
+        }
+      });
+    }
+  }
+  function setupMotion() {
+    observer?.disconnect();
+    if (!motion.matches || failed) {
+      disableMotion();
+      return;
+    }
+    try {
+      document.documentElement.dataset.portfolioMotion = "true";
+      scheduleTimeline();
+      if ("IntersectionObserver" in window) {
+        observer = new IntersectionObserver(items => {
+          for (const item of items) {
+            if (!item.isIntersecting) continue;
+            observer.unobserve(item.target);
+            item.target.dataset.seen = "true";
+          }
+        }, { rootMargin: "-12% 0px -32% 0px", threshold: 0.03 });
+        document.querySelectorAll(".grid-skills .skill:not([data-seen])")
+          .forEach(item => observer.observe(item));
+      }
+    } catch {
+      failed = true;
+      disableMotion();
+    }
+  }
+  window.addEventListener("scroll", scheduleTimeline, {passive: true});
+  window.addEventListener("resize", scheduleTimeline, {passive: true});
+  document.addEventListener("focusout", scheduleTimeline);
+  if ("ResizeObserver" in window && timeline) {
+    const sizeObserver = new ResizeObserver(scheduleTimeline);
+    sizeObserver.observe(timeline);
+  }
+  motion.addEventListener?.("change", setupMotion);
+  window.addEventListener("pageshow", setupMotion);
+  setupMotion();
+</script>}
+</body>
+</html>

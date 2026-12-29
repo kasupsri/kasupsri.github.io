@@ -1,0 +1,36 @@
+---
+import { Card } from "./ui/card";
+import { practicePillars } from "../data/portfolio-layout";
+
+interface Props {
+  skill: { name: string; keywords: string[] };
+}
+const { skill } = Astro.props;
+// Validate that the presentation neither invents nor drops résumé keywords.
+const displayed = practicePillars.flatMap(pillar => [...pillar.keywords]);
+if (displayed.length !== skill.keywords.length ||
+    new Set(displayed).size !== displayed.length ||
+    displayed.some(keyword => !skill.keywords.includes(keyword))) {
+  throw new Error("Engineering principles must cover the published practices");
+}
+---
+<Card className="skill stack-card principles-card" data-skill-name={skill.name}>
+  <div class="stack-copy principles-heading">
+    <h4 id="how-i-work">How I work</h4>
+    <p class="skill-description">The principles behind maintainable software and reliable delivery.</p>
+  </div>
+  <div class="principles-grid">
+    {practicePillars.map(({title, icon: Icon, description, keywords}) => (
+      <div class="principle">
+        <span class="stack-mark principle-mark" aria-hidden="true"><Icon className="technology-logo" /></span>
+        <div class="principle-copy">
+          <h5>{title}</h5>
+          <p class="skill-description">{description}</p>
+          <ul class="stack-keywords" aria-label={`${title} practices`}>
+            {keywords.map(keyword => <li>{keyword}</li>)}
+          </ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</Card>
