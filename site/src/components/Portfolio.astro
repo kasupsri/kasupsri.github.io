@@ -138,13 +138,13 @@ const mail = "mailto:" + b.email;
         </div>
         <div class="contact-profiles">
           <h3>Find me online</h3>
-          {b.profiles.map(profile => <a href={profile.url}>
-            <span class="profile-label">
-              <span class="profile-icon"><ProfileIcon network={profile.network} /></span>
-              <span>{profile.network}<small>{profile.username}</small></span>
-            </span>
-            <ArrowUpRight aria-hidden="true" />
-          </a>)}
+          <div class="profile-chips">
+            {b.profiles.map(profile => <a class="profile-chip" href={profile.url}
+              aria-label={`${profile.network} profile @${profile.username}`} title={profile.network}>
+              <ProfileIcon network={profile.network} />
+              <span>@{profile.username}</span>
+            </a>)}
+          </div>
         </div>
       </Card>
     </section>}

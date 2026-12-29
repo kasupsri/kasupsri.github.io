@@ -116,6 +116,8 @@ def check_page(browser, width, scheme):
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#contact h2").inner_text() == "Get in touch"
     assert page.locator("#contact .profile-icon-svg").count() == 3
+    assert page.locator("#contact .profile-chip").count() == 3
+    assert all(link.inner_text().startswith("@") for link in page.locator("#contact .profile-chip").all())
     assert page.get_by_role("link", name="Send email").get_attribute("href").startswith("mailto:")
     for network in ("LinkedIn", "GitHub", "Instagram"):
         link = page.locator("#contact").get_by_role("link", name=network, exact=False)
