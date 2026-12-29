@@ -1,0 +1,15 @@
+---
+import { faGithub, faLinkedin, faInstagram } from "@fortawesome/free-brands-svg-icons";
+import { Globe } from "lucide-react";
+
+interface Props { network: string }
+const { network } = Astro.props;
+const icons = { GitHub: faGithub, LinkedIn: faLinkedin, Instagram: faInstagram };
+const definition = icons[network as keyof typeof icons];
+const [width, height, , , paths] = definition?.icon ?? [];
+---
+{definition ? (
+  <svg class="profile-icon-svg" viewBox={`0 0 ${width} ${height}`} fill="currentColor" aria-hidden="true" focusable="false">
+    {(Array.isArray(paths) ? paths : [paths]).map(path => <path d={path} />)}
+  </svg>
+) : <Globe className="profile-icon-svg" aria-hidden="true" />}

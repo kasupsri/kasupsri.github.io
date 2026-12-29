@@ -1,5 +1,5 @@
 ---
-import { Menu, X, SunMoon, FileText } from "lucide-react";
+import { Menu, X, Sun, Moon, FileText } from "lucide-react";
 import { Button } from "./ui/button";
 import { Separator } from "./ui/separator";
 
@@ -20,20 +20,11 @@ const links = [
         {links.map(link => <a href={link.href}>{link.label}</a>)}
       </div>
       <div class="nav-actions">
-        <details class="header-disclosure theme-picker" hidden>
-          <summary aria-label="Choose colour theme" title="Choose colour theme">
-            <SunMoon aria-hidden="true" />
-          </summary>
-          <div class="header-panel theme-panel">
-            <label for="theme-choice">Appearance</label>
-            <select id="theme-choice" aria-label="Colour theme">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
-        </details>
         <Button href="/print/" variant="outline" className="nav-cv desktop-cv"><FileText aria-hidden="true" />CV</Button>
+        <button type="button" class="theme-switch" id="theme-switch" role="switch" aria-label="Dark mode" aria-checked="false" title="Switch to dark mode" hidden>
+          <Sun className="theme-sun" aria-hidden="true" />
+          <Moon className="theme-moon" aria-hidden="true" />
+        </button>
         <details class="header-disclosure mobile-menu">
           <summary aria-label="Navigation menu" title="Navigation menu">
             <Menu className="menu-open-icon" aria-hidden="true" />
@@ -50,41 +41,44 @@ const links = [
   <Separator />
 </header>
 {!cv && <script is:inline>
-  const themeChoice = document.getElementById("theme-choice");
-  const themeMenu = themeChoice?.closest("details");
+  const themeSwitch = document.getElementById("theme-switch");
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
   const mobileMenu = document.querySelector(".mobile-menu");
-  const menus = [themeMenu, mobileMenu].filter(Boolean);
-  function closeMenu(menu, returnFocus = false) {
-    menu.open = false;
-    if (returnFocus) menu.querySelector("summary")?.focus({ preventScroll: true });
+  function isDark() {
+    const theme = document.documentElement.dataset.theme;
+    return theme ? theme === "dark" : media.matches;
   }
-  if (themeChoice instanceof HTMLSelectElement && themeMenu) {
-    themeChoice.value = document.documentElement.dataset.theme || "system";
-    themeMenu.hidden = false;
-    themeChoice.addEventListener("change", () => {
-      const theme = themeChoice.value;
-      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      else delete document.documentElement.dataset.theme;
-      try {
-        if (theme === "system") localStorage.removeItem("portfolio-theme");
-        else localStorage.setItem("portfolio-theme", theme);
-      } catch {}
-      closeMenu(themeMenu, true);
-    });
+  function syncSwitch() {
+    if (!themeSwitch) return;
+    const dark = isDark();
+    themeSwitch.setAttribute("aria-checked", String(dark));
+    themeSwitch.title = dark ? "Switch to light mode" : "Switch to dark mode";
   }
-  menus.forEach(menu => {
-    menu.addEventListener("toggle", () => {
-      if (menu.open) menus.filter(other => other !== menu).forEach(other => closeMenu(other));
+  if (themeSwitch) {
+    syncSwitch();
+    themeSwitch.hidden = false;
+    themeSwitch.addEventListener("click", () => {
+      const theme = isDark() ? "light" : "dark";
+      document.documentElement.dataset.theme = theme;
+      try { localStorage.setItem("portfolio-theme", theme); } catch {}
+      syncSwitch();
     });
-    menu.addEventListener("keydown", event => {
-      if (event.key === "Escape" && menu.open) {
+    media.addEventListener("change", syncSwitch);
+  }
+  function closeMenu(returnFocus = false) {
+    mobileMenu.open = false;
+    if (returnFocus) mobileMenu.querySelector("summary")?.focus({ preventScroll: true });
+  }
+  if (mobileMenu) {
+    mobileMenu.addEventListener("keydown", event => {
+      if (event.key === "Escape" && mobileMenu.open) {
         event.preventDefault();
-        closeMenu(menu, true);
+        closeMenu(true);
       }
     });
-    menu.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMenu(menu)));
-  });
-  document.addEventListener("pointerdown", event => {
-    menus.filter(menu => menu.open && !menu.contains(event.target)).forEach(menu => closeMenu(menu));
-  });
+    mobileMenu.querySelectorAll("a").forEach(link => link.addEventListener("click", () => closeMenu()));
+    document.addEventListener("pointerdown", event => {
+      if (mobileMenu.open && !mobileMenu.contains(event.target)) closeMenu();
+    });
+  }
 </script>}

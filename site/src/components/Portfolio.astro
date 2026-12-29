@@ -6,6 +6,7 @@ import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Badge } from "./ui/badge";
 import PortfolioHeader from "./PortfolioHeader.astro";
+import ProfileIcon from "./ProfileIcon.astro";
 import { ArrowDown, ArrowUpRight, ArrowUp, Mail } from "lucide-react";
 
 interface Props { cv?: boolean }
@@ -60,7 +61,7 @@ const mail = "mailto:" + b.email;
             <Button href="#experience" className="action">View experience <ArrowDown /></Button>
             <Button href="/print/" variant="outline" className="action">View CV <ArrowUpRight /></Button>
           </div>
-          <div class="social">{primaryProfiles.map(p=><a href={p.url}>{p.network} <ArrowUpRight /></a>)}</div>
+          <div class="social">{primaryProfiles.map(p=><a href={p.url}><ProfileIcon network={p.network} />{p.network} <ArrowUpRight aria-hidden="true" /></a>)}</div>
         </div>
         <img src={new URL(b.image).pathname} alt={b.name} width="960" height="960" fetchpriority="high" />
       </section>}
@@ -138,7 +139,10 @@ const mail = "mailto:" + b.email;
         <div class="contact-profiles">
           <h3>Find me online</h3>
           {b.profiles.map(profile => <a href={profile.url}>
-            <span>{profile.network}<small>{profile.username}</small></span>
+            <span class="profile-label">
+              <span class="profile-icon"><ProfileIcon network={profile.network} /></span>
+              <span>{profile.network}<small>{profile.username}</small></span>
+            </span>
             <ArrowUpRight aria-hidden="true" />
           </a>)}
         </div>

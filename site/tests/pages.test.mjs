@@ -45,7 +45,8 @@ for (const path of ["index.html", "print/index.html"]) {
           assert.ok(text.includes(keyword), keyword);
       if (path === "index.html") {
         assert.match(html, /href="\/print\/"/);
-        assert.match(html, /id="theme-choice"/);
+        assert.match(html, /id="theme-switch"/);
+        assert.doesNotMatch(html, /<select/);
         assert.equal(html.match(/<script>/g)?.length, 2);
         assert.ok(text.includes(data.basics.summary));
         assert.equal(

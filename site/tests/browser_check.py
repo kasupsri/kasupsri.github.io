@@ -33,7 +33,7 @@ CONTRAST = """(el) => {
 }"""
 
 def check_contrast(page):
-    for el in page.locator("a.nav-cv, a.action, .theme-picker select, .role, .intro, .tag, .job li, .company, summary, .about-summary").all():
+    for el in page.locator("a.nav-cv, a.action, .theme-switch, .role, .intro, .tag, .job li, .company, summary, .about-summary").all():
         if el.is_visible():
             ratio = el.evaluate(CONTRAST)
             assert ratio >= 4.5, (el.inner_text()[:50], ratio)
@@ -49,10 +49,10 @@ def check_page(browser, width, scheme):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     background = lambda: page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor")
     assert background() == EXPECTED[scheme], (scheme, background())
-    choice = page.get_by_role("combobox", name="Colour theme")
-    theme = page.locator(".theme-picker > summary")
+    theme = page.get_by_role("switch", name="Dark mode")
     assert theme.is_visible()
-    assert not choice.is_visible()
+    assert theme.get_attribute("aria-checked") == str(scheme == "dark").lower()
+    assert page.locator("select").count() == 0
     if width <= 740:
         menu = page.locator(".mobile-menu > summary")
         assert menu.is_visible()
@@ -72,6 +72,11 @@ def check_page(browser, width, scheme):
         page.evaluate("history.replaceState(null, '', location.pathname); window.scrollTo(0,0)")
     else:
         assert page.locator(".desktop-links").is_visible()
+        cv_button = page.locator(".desktop-cv")
+        assert cv_button.bounding_box()["x"] < theme.bounding_box()["x"]
+        contact = page.locator(".desktop-links").get_by_role("link", name="Contact")
+        contact_box = contact.bounding_box()
+        assert 0 <= cv_button.bounding_box()["x"] - (contact_box["x"] + contact_box["width"]) <= 36
         assert not page.locator(".mobile-menu").is_visible()
     assert page.locator("h1").count() == 1
     assert page.locator("article").count() == 6
@@ -86,15 +91,15 @@ def check_page(browser, width, scheme):
     check_contrast(page)
     opposite = "dark" if scheme == "light" else "light"
     theme.click()
-    assert choice.is_visible()
+    assert theme.get_attribute("aria-checked") == str(opposite == "dark").lower()
     check_contrast(page)
-    choice.select_option(opposite)
     assert background() == EXPECTED[opposite]
     check_contrast(page)
     page.reload()
     assert background() == EXPECTED[opposite]
-    theme.click()
-    choice.select_option("system")
+    theme.focus()
+    page.keyboard.press("Space")
+    assert theme.get_attribute("aria-checked") == str(scheme == "dark").lower()
     assert background() == EXPECTED[scheme]
     check_contrast(page)
     # Capture screenshots after the theme is settled and without a hovered control.
@@ -110,6 +115,12 @@ def check_page(browser, width, scheme):
     assert page.locator("main details[open]").count() == 7
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#contact h2").inner_text() == "Get in touch"
+    assert page.locator("#contact .profile-icon-svg").count() == 3
+    assert page.get_by_role("link", name="Send email").get_attribute("href").startswith("mailto:")
+    for network in ("LinkedIn", "GitHub", "Instagram"):
+        link = page.locator("#contact").get_by_role("link", name=network, exact=False)
+        assert link.is_visible()
+        assert link.get_attribute("href").startswith("https://")
     page.goto(BASE + "/print/")
     assert background() == EXPECTED["light"]
     assert page.locator("article li:visible").count() == 31
@@ -131,7 +142,7 @@ def main():
         page = context.new_page()
         page.goto(BASE)
         assert page.locator("body").evaluate("(e) => getComputedStyle(e).backgroundColor") == EXPECTED["dark"]
-        assert page.locator(".theme-picker").is_hidden()
+        assert page.locator(".theme-switch").is_hidden()
         page.locator(".mobile-menu > summary").click()
         assert page.get_by_role("link", name="Expertise").is_visible()
         print("PASS no-JS system-theme and hamburger fallback", flush=True)
