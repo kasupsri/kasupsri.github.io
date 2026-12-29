@@ -4,11 +4,11 @@ import resume from "../data/resume.public.json";
 import { heroIntro, featuredProfiles, expertiseCards } from "../data/portfolio-layout";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
-import { Badge } from "./ui/badge";
+import SkillCard from "./SkillCard.astro";
 import PortfolioHeader from "./PortfolioHeader.astro";
 import ProfileIcon from "./ProfileIcon.astro";
 import ProfileLinks from "./ProfileLinks.astro";
-import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Camera, Mountain, Bike, ChevronDown, Database, ShieldCheck, ListChecks, Sparkles, Wrench, Layers } from "lucide-react";
 
 interface Props { cv?: boolean }
 const { cv = false } = Astro.props;
@@ -24,6 +24,14 @@ const date = (value:string) => value.length === 4 ? value :
   new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
 const mail = "mailto:" + b.email;
 const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
+const additionalIcons = {
+  "Databases & Caching": Database,
+  Security: ShieldCheck,
+  Practices: ListChecks,
+  "AI-assisted Development": Sparkles,
+  "Tooling & Productivity": Wrench,
+};
+
 
 ---
 <!doctype html>
@@ -31,6 +39,7 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <title>{b.name} — {cv ? "CV · " : ""}{b.label}</title>
   <meta name="description" content={intro} />
   <link rel="canonical" href={new URL(Astro.url.pathname, b.url)} />
@@ -76,35 +85,40 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
     </section>}
     <section id="experience">
       <h2>Experience</h2>
-      {work.map(job=><article>
+      <div class="timeline">
+        {!cv && <span class="timeline-progress" aria-hidden="true"></span>}
+      {work.map((job,index)=><article class="timeline-entry">
         <p class="dates"><time datetime={job.startDate}>{date(job.startDate)}</time> – {job.endDate ? <time datetime={job.endDate}>{date(job.endDate)}</time> : "Present"}</p>
         <div class="job">
           <h3>{job.position}</h3>
           <p class="company">{job.name}</p>
           <p>{job.summary}</p>
           <ul>{job.highlights.slice(0, job.endDate ? 1 : 2).map(item => <li>{item}</li>)}</ul>
-          {job.highlights.length > (job.endDate ? 1 : 2) && <details open={cv}>
-            <summary><span class="when-closed">Show {job.highlights.length - (job.endDate ? 1 : 2)} more achievements</span><span class="when-open">Show fewer achievements</span> <span class="sr-only">at {job.name}</span></summary>
-            <ul>{job.highlights.slice(job.endDate ? 1 : 2).map(item=><li>{item}</li>)}</ul>
+          {job.highlights.length > (job.endDate ? 1 : 2) && <details class="disclosure achievement-disclosure" id={`achievement-${index+1}`} open={cv}>
+            <summary>
+              <span class="when-closed">View {job.highlights.length - (job.endDate ? 1 : 2)} more achievements</span>
+              <span class="when-open">Show fewer achievements</span>
+              <span class="sr-only">at {job.name}</span><ChevronDown className="disclosure-chevron" aria-hidden="true" />
+            </summary>
+            <div class="disclosure-content"><ul>{job.highlights.slice(job.endDate ? 1 : 2).map(item=><li>{item}</li>)}</ul></div>
           </details>}
         </div>
       </article>)}
+      </div>
     </section>
     <section id="expertise">
-      <h2>Expertise</h2>
+      <h2>{cv ? "Expertise" : "Technical expertise"}</h2>
       {!cv && <div class="grid-skills">
-        {featuredSkills.map(({skill, icon: Icon})=>{
-          return <Card className="skill">
-            <Icon aria-hidden="true" />
-            <h3>{skill.name}</h3>
-            <div class="tags">{skill.keywords.map(word=><Badge variant="secondary" className="tag">{word}</Badge>)}</div>
-          </Card>
-        })}
+        {featuredSkills.map(({skill, icon}) => <SkillCard skill={skill} icon={icon} />)}
       </div>}
-      <details open={cv}>
-        <summary><span class="when-closed">More skills &amp; tools</span><span class="when-open">Show fewer skills &amp; tools</span></summary>
-        <div class="more">
-          {(cv ? skills : remainingSkills).map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}
+      <details class="disclosure expertise-disclosure" open={cv}>
+        <summary><span class="when-closed">View {remainingSkills.length} more skill areas &amp; tools</span><span class="when-open">Show fewer skills &amp; tools</span><ChevronDown className="disclosure-chevron" aria-hidden="true" /></summary>
+        <div class="more disclosure-content">
+          {cv ? skills.map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>) : (
+            <div class="grid-skills extra-skills">
+              {remainingSkills.map(skill => <SkillCard skill={skill} icon={additionalIcons[skill.name as keyof typeof additionalIcons] ?? Layers} />)}
+            </div>
+          )}
         </div>
       </details>
     </section>
@@ -160,5 +174,158 @@ const interestIcons = { Photography: Camera, Hiking: Mountain, Cycling: Bike };
     </section>}
   </main>
   {!cv && <footer><span>© {b.name}</span><a class="back-to-top" href="#top" aria-label="Back to top" title="Back to top"><ArrowUp aria-hidden="true" /></a></footer>}
+{!cv && <script is:inline>
+  const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  const timeline = document.querySelector(".timeline");
+  const entries = [...document.querySelectorAll(".timeline-entry")];
+  const visited = new WeakSet();
+  const expertise = document.querySelector(".expertise-disclosure");
+  let frame = 0;
+  let observer;
+  let failed = false;
+
+  // Manual toggles always take precedence over automatic reveal.
+  for (const entry of entries) {
+    const disclosure = entry.querySelector("details");
+    disclosure?.addEventListener("toggle", () => visited.add(entry));
+  }
+  expertise?.addEventListener("toggle", () => visited.add(expertise));
+
+  function canReveal(owner, detail) {
+    return detail && !visited.has(owner) &&
+      !detail.querySelector("summary")?.contains(document.activeElement);
+  }
+  function reveal(owner, detail, instant = false) {
+    if (!canReveal(owner, detail)) return;
+    visited.add(owner);
+    detail.dataset.autoOpen = "true";
+    if (instant) detail.dataset.instantOpen = "true";
+    detail.open = true;
+  }
+
+  // A fast scroll/anchor jump can pass several compact roles. Open the skipped
+  // entries above the reading band without animation and preserve the visible
+  // anchor, rather than force the reader to scroll through them again.
+  function revealPassed(items, anchor) {
+    if (!items.length) return;
+    const root = document.documentElement;
+    root.classList.add("stabilizing-scroll");
+    const before = anchor?.getBoundingClientRect().top;
+    items.forEach(({owner, detail}) => reveal(owner, detail, true));
+    if (anchor && before !== undefined) {
+      const delta = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(delta) >= 1) window.scrollBy(0, delta);
+    }
+    requestAnimationFrame(() => root.classList.remove("stabilizing-scroll"));
+  }
+
+  function updateTimeline() {
+    frame = 0;
+    if (failed || !motion.matches || !timeline || !entries.length) return;
+    const band = window.innerHeight * .38;
+    const bounds = timeline.getBoundingClientRect();
+    const points = entries.map(entry => entry.getBoundingClientRect().top + 11);
+    const first = points[0], last = points[points.length - 1];
+    const length = Math.max(1, last - first);
+    const progress = Math.max(0, Math.min(1, (band - first) / length));
+
+    let latestPassed = -1;
+    for (let index = 0; index < points.length; index++) {
+      if (points[index] <= band) latestPassed = index;
+    }
+    const active = band <= bounds.bottom ? latestPassed : -1;
+    const anchorCandidate = entries[active]?.querySelector("h3") ??
+      document.elementFromPoint(window.innerWidth * .5, band);
+    const anchor = anchorCandidate?.closest("article, section, h1, h2, h3, p") ?? anchorCandidate;
+    const passed = [];
+    entries.forEach((entry, index) => {
+      const detail = entry.querySelector("details");
+      if (index <= latestPassed && index !== active && canReveal(entry, detail)) {
+        passed.push({owner: entry, detail});
+      }
+    });
+    if (expertise && expertise.getBoundingClientRect().top < 0 && canReveal(expertise, expertise)) {
+      passed.push({owner: expertise, detail: expertise});
+    }
+    if (passed.length) {
+      revealPassed(passed, anchor);
+      scheduleTimeline();
+      return;
+    }
+
+    timeline.setAttribute("data-motion", "");
+    timeline.style.setProperty("--timeline-length", length + "px");
+    timeline.style.setProperty("--timeline-progress", String(progress));
+    entries.forEach((entry, index) => entry.toggleAttribute("data-active", index === active));
+    if (active >= 0) reveal(entries[active], entries[active].querySelector("details"));
+
+    // Start the next grid below the reader's main focus, before they reach the
+    // following section. Fast jumps are handled above with instant catch-up.
+    if (expertise && expertise.getBoundingClientRect().top <= window.innerHeight * .9) {
+      reveal(expertise, expertise);
+    }
+  }
+
+  function disableMotion() {
+    observer?.disconnect();
+    document.documentElement.removeAttribute("data-portfolio-motion");
+    document.documentElement.classList.remove("stabilizing-scroll");
+    timeline?.removeAttribute("data-motion");
+    entries.forEach(entry => entry.removeAttribute("data-active"));
+  }
+  function scheduleTimeline() {
+    // CSS also observes the preference directly; don't rely on a media event
+    // being delivered during history restoration or a suspended tab.
+    if (!motion.matches || failed) {
+      disableMotion();
+      return;
+    }
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        try { updateTimeline(); }
+        catch {
+          failed = true;
+          frame = 0;
+          disableMotion();
+        }
+      });
+    }
+  }
+  function setupMotion() {
+    observer?.disconnect();
+    if (!motion.matches || failed) {
+      disableMotion();
+      return;
+    }
+    try {
+      document.documentElement.dataset.portfolioMotion = "true";
+      scheduleTimeline();
+      if ("IntersectionObserver" in window) {
+        observer = new IntersectionObserver(items => {
+          for (const item of items) {
+            if (!item.isIntersecting) continue;
+            observer.unobserve(item.target);
+            item.target.dataset.seen = "true";
+          }
+        }, { rootMargin: "-12% 0px -32% 0px", threshold: 0.03 });
+        document.querySelectorAll(".grid-skills .skill:not([data-seen])")
+          .forEach(item => observer.observe(item));
+      }
+    } catch {
+      failed = true;
+      disableMotion();
+    }
+  }
+  window.addEventListener("scroll", scheduleTimeline, {passive: true});
+  window.addEventListener("resize", scheduleTimeline, {passive: true});
+  document.addEventListener("focusout", scheduleTimeline);
+  if ("ResizeObserver" in window && timeline) {
+    const sizeObserver = new ResizeObserver(scheduleTimeline);
+    sizeObserver.observe(timeline);
+  }
+  motion.addEventListener?.("change", setupMotion);
+  window.addEventListener("pageshow", setupMotion);
+  setupMotion();
+</script>}
 </body>
 </html>

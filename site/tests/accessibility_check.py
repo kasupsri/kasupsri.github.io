@@ -22,7 +22,7 @@ def audit(page, label):
 
 def main():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = getattr(playwright, os.environ.get("PORTFOLIO_BROWSER", "chromium")).launch()
         for width in (390, 1440):
             for theme in ("light", "dark"):
                 page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)

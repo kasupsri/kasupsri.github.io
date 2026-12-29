@@ -12,6 +12,8 @@ for (const path of ["index.html", "print/index.html"]) {
       const html = readFileSync(file, "utf8");
       assert.doesNotMatch(html, /astro-island|<!--|tabindex="-1"/);
       assert.equal(html.match(/<h1>/g)?.length, 1);
+      assert.match(html, /rel="icon" href="\/favicon.svg"/);
+      assert.ok(existsSync(new URL("../dist/favicon.svg", import.meta.url)));
       assert.doesNotMatch(html, /English · Professional/);
       assert.ok(!("languages" in data));
       assert.match(html, /<a href="#main"[^>]*>Skip to content/);
@@ -49,10 +51,10 @@ for (const path of ["index.html", "print/index.html"]) {
         assert.match(html, /href="\/print\/"/);
         assert.match(html, /id="theme-switch"/);
         assert.doesNotMatch(html, /<select/);
-        assert.equal(html.match(/<script>/g)?.length, 2);
+        assert.equal(html.match(/<script>/g)?.length, 3);
         assert.ok(text.includes(data.basics.summary));
         assert.equal(
-          html.match(/<details>\s*<summary>/g)?.length,
+          html.match(/<details class="disclosure /g)?.length,
           data.work.length + 1,
         );
       } else {

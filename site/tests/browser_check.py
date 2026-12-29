@@ -112,11 +112,36 @@ def check_page(browser, width, scheme):
         if width == 1440:
             page.locator("#expertise").scroll_into_view_if_needed()
             page.screenshot(path=RESULTS / f"expertise-{scheme}.png", animations="disabled")
+    timeline_first = page.locator("#experience .timeline-entry").first
+    timeline_second = page.locator("#experience .timeline-entry").nth(1)
+    page.evaluate("window.scrollTo(0, document.querySelector('#experience .timeline-entry').getBoundingClientRect().top + scrollY - innerHeight*.2)")
+    page.wait_for_function("document.querySelector('#experience .timeline-entry').hasAttribute('data-active')")
+    page.wait_for_function("document.querySelector('#experience details').open")
+    # Automatically revealed content stays visible and leaves no redundant control.
+    first_disclosure = page.locator("#experience details").first
+    first_summary = first_disclosure.locator("summary")
+    assert first_disclosure.get_attribute("data-auto-open") == "true"
+    assert not first_summary.is_visible()
+    assert page.locator("#experience details").nth(2).locator("summary").evaluate("(e) => getComputedStyle(e).clipPath") != "none"
+    page.wait_for_timeout(270)
+    timeline_second.evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-innerHeight*.2)")
+    page.wait_for_function("document.querySelectorAll('#experience .timeline-entry')[1].hasAttribute('data-active')")
+    page.wait_for_function("document.querySelectorAll('#experience details')[1].open")
+    assert first_disclosure.evaluate("(e) => e.open")
+    page.locator("#expertise details summary").evaluate("(e)=>window.scrollTo(0,e.getBoundingClientRect().top+scrollY-innerHeight*.2)")
+    page.wait_for_function("document.querySelector('#expertise details').open", timeout=5000)
+    # Set remaining native disclosures open to verify all published content.
+    page.locator("main details").evaluate_all("(items)=>items.forEach(item=>item.open=true)")
+    page.wait_for_timeout(260)
     for summary in page.locator("main details summary").all():
-        summary.click()
-        assert summary.locator(".when-open").is_visible()
-        assert not summary.locator(".when-closed").is_visible()
+        if summary.is_visible() and summary.bounding_box()["width"] > 2:
+            assert summary.locator(".when-open").is_visible()
+            assert not summary.locator(".when-closed").is_visible()
     assert page.locator("main details[open]").count() == 7
+    assert page.locator("#expertise .skill:visible").count() == 11
+    assert page.locator("#expertise .technology-logo:visible").count() >= 20
+    assert page.locator("#expertise details").get_attribute("data-auto-open") == "true"
+    assert not page.locator("#expertise details summary").is_visible()
     assert page.locator("article li:visible").count() == 31
     assert page.locator("#interests .interests-list li").count() == 3
     assert page.locator("#interests .interests-list svg").count() == 3
@@ -164,7 +189,7 @@ def check_page(browser, width, scheme):
 def main():
     RESULTS.mkdir(exist_ok=True)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = getattr(playwright, os.environ.get("PORTFOLIO_BROWSER", "chromium")).launch()
         for width in WIDTHS:
             for scheme in EXPECTED:
                 check_page(browser, width, scheme)
@@ -175,7 +200,23 @@ def main():
         assert page.locator(".theme-switch").is_hidden()
         page.locator(".mobile-menu > summary").click()
         assert page.get_by_role("link", name="Expertise").is_visible()
+        page.locator(".mobile-menu > summary").click()
+        page.locator("#experience details summary").first.click()
+        assert page.locator("#experience details[open]").count() == 1
         print("PASS no-JS system-theme and hamburger fallback", flush=True)
+        reduced = browser.new_context(reduced_motion="reduce", viewport={"width":390,"height":900})
+        reduced_page = reduced.new_page()
+        reduced_page.goto(BASE)
+        reduced_page.locator("#experience .timeline-entry").first.scroll_into_view_if_needed()
+        assert reduced_page.locator("[data-motion], [data-active], [data-seen]").count() == 0
+        reduced_page.locator("#experience details summary").first.click()
+        assert reduced_page.locator("#experience details[open]").count() == 1
+        assert reduced_page.locator("#experience details summary").first.is_visible()
+        reduced_page.locator("#experience details summary").first.click()
+        assert reduced_page.locator("#experience details[open]").count() == 0
+        assert reduced_page.locator(".disclosure-chevron").first.evaluate("(e) => getComputedStyle(e).transitionDuration") == "0s"
+        reduced.close()
+        print("PASS reduced-motion preference disables motion, disclosure still works", flush=True)
         browser.close()
 
 if __name__ == "__main__":

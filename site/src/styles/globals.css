@@ -349,16 +349,22 @@ h3 {
   grid-column: auto;
   padding: 25px;
   border-radius: 20px;
-  gap: 18px;
+  gap: 12px;
   box-shadow: 0 5px 18px #10182006;
 }
-.skill svg {
+.skill > svg {
   color: var(--primary);
-  margin-bottom: 10px;
+  margin-bottom: 2px;
   width: 28px;
   height: 28px;
   stroke-width: 1.6;
 }
+.skill-description {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+.extra-skills { margin: 14px 0 0; }
 .tags {
   display: flex;
   gap: 7px;
@@ -372,6 +378,21 @@ h3 {
   max-width: 100%;
   border-radius: 12px;
 }
+.tag .technology-logo {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  flex-shrink: 0;
+  color: var(--secondary-foreground);
+}
+.tag .technology-logo-mask {
+  display: inline-block;
+  background-color: currentColor;
+  mask-image: var(--technology-mask);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
 summary {
   cursor: pointer;
   width: fit-content;
@@ -381,7 +402,131 @@ summary {
 summary:hover { text-decoration: underline; }
 details[open] > summary .when-closed,
 details:not([open]) > summary .when-open { display: none; }
-.more p {
+/* Motion enhances native controls without making content depend on JavaScript. */
+.timeline { position: relative; isolation: isolate; }
+body:not(.cv) .timeline-progress { display: none; }
+body:not(.cv) .timeline[data-motion] > .timeline-progress {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  width: 2px;
+  left: 27%;
+  top: 11px;
+  height: var(--timeline-length, 0px);
+  background: var(--primary);
+  transform: scaleY(var(--timeline-progress, 0));
+  transform-origin: top;
+}
+@media (max-width: 740px) {
+  body:not(.cv) .timeline[data-motion] > .timeline-progress { left: 0; }
+}
+.timeline-entry { position: relative; }
+body:not(.cv) .timeline-entry .job:before { z-index: 1; }
+body:not(.cv) .timeline-entry[data-active] .job:before {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 6px var(--soft-accent);
+}
+body:not(.cv) .disclosure { margin-top: 14px; }
+body:not(.cv) .disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 500px);
+  min-height: 44px;
+  padding: 10px 14px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--card);
+  text-decoration: none;
+}
+body:not(.cv) .disclosure > summary::-webkit-details-marker { display: none; }
+body:not(.cv) .disclosure > summary:hover,
+body:not(.cv) .disclosure > summary:focus-visible { background: var(--muted); }
+body:not(.cv) .achievement-disclosure > summary {
+  width: fit-content;
+  max-width: 100%;
+  border-color: transparent;
+  background: transparent;
+  padding: 8px 9px;
+  font-size: 14px;
+}
+body:not(.cv) .achievement-disclosure > summary:hover,
+body:not(.cv) .achievement-disclosure > summary:focus-visible { background: var(--muted); }
+.disclosure-chevron { width: 19px; height: 19px; flex: none; }
+.disclosure[open] > summary .disclosure-chevron { transform: rotate(180deg); }
+body:not(.cv) .disclosure-content { padding-top: 3px; }
+/* Auto-revealed content stays open. Do not leave a redundant collapse control. */
+/* In the animated view, keyboard focus can reveal a compact manual control.
+   Otherwise the timeline and cards reveal themselves with no visible action bar. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-portfolio-motion] body:not(.cv) .disclosure {
+    position: relative;
+    margin-top: 0;
+  }
+  :root[data-portfolio-motion] body:not(.cv) .disclosure > summary:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root[data-portfolio-motion] body:not(.cv) .disclosure[data-auto-open][open] > summary:not(:focus) { display: none; }
+}
+body:not(.cv) .expertise-disclosure[data-auto-open] .disclosure-content { padding-top: 0; }
+body:not(.cv) .expertise-disclosure[data-auto-open] .extra-skills { margin-top: 0; }
+/* Instant catch-up for entries skipped by fast scrolling: retain the reading anchor. */
+:root.stabilizing-scroll { overflow-anchor: none; }
+body:not(.cv) .disclosure[data-instant-open]::details-content {
+  transition: none !important;
+}
+body:not(.cv) .disclosure[data-instant-open] > .disclosure-content {
+  animation: none !important;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure-chevron { transition: transform 200ms cubic-bezier(.2,0,0,1); }
+  body:not(.cv) .disclosure[open] > .disclosure-content {
+    animation: disclosure-reveal 160ms ease-out;
+  }
+  @keyframes disclosure-reveal { from { opacity: .65; } to { opacity: 1; } }
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    body:not(.cv) .disclosure { interpolate-size: allow-keywords; }
+    body:not(.cv) .disclosure::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 230ms cubic-bezier(.2,0,0,1), opacity 160ms ease-out, content-visibility 230ms allow-discrete;
+    }
+    body:not(.cv) .disclosure[open]::details-content { block-size: auto; opacity: 1; }
+    body:not(.cv) .disclosure[open] > .disclosure-content { animation: none; }
+  }
+  body:not(.cv) .timeline-entry .job:before {
+    transition: transform 220ms cubic-bezier(.2,0,0,1), box-shadow 220ms ease-out;
+  }
+  body:not(.cv) .timeline-entry .job h3 {
+    transition: transform 220ms cubic-bezier(.2,0,0,1);
+  }
+  body:not(.cv) .timeline-entry[data-active] .job h3 { transform: translateX(3px); }
+  body:not(.cv) .grid-skills .skill[data-seen] > svg {
+    animation: icon-accent 260ms ease-out;
+  }
+  @keyframes icon-accent {
+    from { transform: translateY(3px); }
+    to { transform: translateY(0); }
+  }
+}
+body.cv .disclosure-chevron { display: none; }
+.more > p {
   padding: 10px 0;
 }
 strong {
@@ -622,8 +767,11 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  * { transition: none !important; animation: none !important; }
+  body:not(.cv) .timeline-progress { display: none !important; }
+  body:not(.cv) .timeline-entry[data-active] .job:before {
+    transform: none;
+    box-shadow: 0 0 0 5px var(--soft-accent);
   }
 }
 .cv-nav {
@@ -718,6 +866,8 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
   margin: 16mm;
 }
 @media print {
+  * { animation: none !important; transition: none !important; }
+  .timeline-progress, .disclosure-chevron,
   header,
   footer,
   .skip,
@@ -813,9 +963,12 @@ footer .back-to-top:hover { background: var(--muted); text-decoration: none; }
   .tag:not(:last-child):after {
     content: ",";
   }
-  details::details-content {
+  body details::details-content {
     display: block;
-    content-visibility: visible;
+    content-visibility: visible !important;
+    block-size: auto !important;
+    opacity: 1 !important;
+    overflow: visible !important;
   }
   h1,
   h2,
