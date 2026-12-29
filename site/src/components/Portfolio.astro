@@ -1,0 +1,177 @@
+---
+import "../styles/globals.css";
+import resume from "../data/resume.public.json";
+import { heroIntro, featuredProfiles, expertiseCards } from "../data/portfolio-layout";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import { Badge } from "./ui/badge";
+import { Separator } from "./ui/separator";
+import { ArrowDown, ArrowUpRight, ArrowUp, FileText } from "lucide-react";
+
+interface Props { cv?: boolean }
+const { cv = false } = Astro.props;
+const { basics:b, work, skills, certificates, education, interests, languages } = resume;
+const primaryProfiles = b.profiles.filter(profile => featuredProfiles.some(network => network === profile.network));
+const featuredSkills = expertiseCards.flatMap(card => {
+  const skill = skills.find(item => item.name === card.name);
+  return skill ? [{...card, skill}] : [];
+});
+const remainingSkills = skills.filter(skill => !featuredSkills.some(card => card.name === skill.name));
+const [first,...rest] = b.name.split(" ");
+const intro = heroIntro;
+const date = (value:string) => value.length === 4 ? value :
+  new Intl.DateTimeFormat("en", {month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(value));
+const mail = "mailto:" + b.email;
+---
+<!doctype html>
+<html lang="en" class:list={{ "cv-document": cv }}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <title>{b.name} — {cv ? "CV · " : ""}{b.label}</title>
+  <meta name="description" content={intro} />
+  <link rel="canonical" href={new URL(Astro.url.pathname, b.url)} />
+  {cv && <meta name="robots" content="noindex" />}
+  {!cv && <script is:inline>
+    try {
+      const preference = localStorage.getItem("portfolio-theme");
+      if (preference === "light" || preference === "dark") {
+        document.documentElement.dataset.theme = preference;
+      }
+    } catch {}
+  </script>}
+</head>
+<body class:list={{cv}} id="top">
+  <a href="#main" class="skip">Skip to content</a>
+  <header>
+    <nav aria-label="Primary">
+      {cv ? <a href="/">← Portfolio</a> : <>
+        <a class="brand" href="#top" aria-label={b.name}>{b.name.split(" ").map(w=>w[0]).join("")}<i>.</i></a>
+        <label class="theme-picker" hidden>
+          <span>Theme</span>
+          <select id="theme-choice" aria-label="Colour theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <div class="nav-links">
+          <a href="#expertise">Expertise</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+          <Button href="/print/" variant="outline" className="nav-cv"><FileText aria-hidden="true" />CV</Button>
+        </div>
+      </>}
+    </nav>
+    <Separator />
+  </header>
+  {!cv && <script is:inline>
+    const themeChoice = document.getElementById("theme-choice");
+    if (themeChoice instanceof HTMLSelectElement) {
+      themeChoice.value = document.documentElement.dataset.theme || "system";
+      themeChoice.closest("label").hidden = false;
+      themeChoice.addEventListener("change", () => {
+        const theme = themeChoice.value;
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+        try {
+          if (theme === "system") localStorage.removeItem("portfolio-theme");
+          else localStorage.setItem("portfolio-theme", theme);
+        } catch {}
+      });
+    }
+  </script>}
+  <main id="main">
+    {cv ? <>
+      <h1>{b.name}</h1>
+      <strong>{b.label}</strong>
+      <p><a href={mail}>{b.email}</a> · <a href={b.url}>{b.url}</a></p>
+      {primaryProfiles.map(p=><a class="profile" href={p.url}>{p.url}</a>)}
+      <p>{b.summary}</p>
+    </> :
+      <section class="hero">
+        <div>
+          <p class="role">{b.label}</p>
+          <h1>{first} <br />{rest.join(" ")}<i>.</i></h1>
+          <p class="intro">{intro}</p>
+          <div class="actions">
+            <Button href="#experience" className="action">View experience <ArrowDown /></Button>
+            <Button href="/print/" variant="outline" className="action">View CV <ArrowUpRight /></Button>
+          </div>
+          <div class="social">{primaryProfiles.map(p=><a href={p.url}>{p.network} <ArrowUpRight /></a>)}</div>
+        </div>
+        <img src={new URL(b.image).pathname} alt={b.name} width="960" height="960" fetchpriority="high" />
+      </section>}
+    {!cv && <section id="about">
+      <h2>About me</h2>
+      <p class="about-summary">{b.summary}</p>
+    </section>}
+    <section id="expertise">
+      <h2>Expertise</h2>
+      {!cv && <div class="grid-skills">
+        {featuredSkills.map(({skill, icon: Icon, style})=>{
+          return <Card className={`skill skill-${style}`}>
+            <Icon aria-hidden="true" />
+            <h3>{skill.name}</h3>
+            <div class="tags">{skill.keywords.map(word=><Badge variant="secondary" className="tag">{word}</Badge>)}</div>
+          </Card>
+        })}
+      </div>}
+      <details open={cv}>
+        <summary>More skills &amp; tools</summary>
+        <div class="more">
+          {(cv ? skills : remainingSkills).map(s=><p><strong>{s.name}</strong> {s.keywords.join(", ")}</p>)}
+        </div>
+      </details>
+    </section>
+    <section id="experience">
+      <h2>Experience</h2>
+      {work.map(job=><article>
+        <p class="dates"><time datetime={job.startDate}>{date(job.startDate)}</time> – {job.endDate ? <time datetime={job.endDate}>{date(job.endDate)}</time> : "Present"}</p>
+        <div class="job">
+          <h3>{job.position}</h3>
+          <p class="company">{job.name}</p>
+          <p>{job.summary}</p>
+          <ul>{job.highlights.slice(0, job.endDate ? 1 : 2).map(item => <li>{item}</li>)}</ul>
+          {job.highlights.length > (job.endDate ? 1 : 2) && <details open={cv}>
+            <summary>Show {job.highlights.length - (job.endDate ? 1 : 2)} more achievements <span class="sr-only">at {job.name}</span></summary>
+            <ul>{job.highlights.slice(job.endDate ? 1 : 2).map(item=><li>{item}</li>)}</ul>
+          </details>}
+        </div>
+      </article>)}
+    </section>
+    <section class="learning">
+      <div>
+        <h2>Education</h2>
+        {education.map(e=><div>
+          <p class="dates">{e.startDate} – {e.endDate}</p>
+          <h3>{e.studyType}, {e.area}</h3>
+          <p class="company">{e.institution}</p>
+          <p>{e.summary}</p>
+        </div>)}
+        <h3>Languages</h3>
+        {languages.map(l=><p>{l.language} · {l.fluency}</p>)}
+      </div>
+      <div>
+        <h2>Certificates</h2>
+        {certificates.map(c=><a class="cert" href={c.url}>
+          <span>{c.name}<small>{c.issuer}</small></span><ArrowUpRight />
+        </a>)}
+      </div>
+    </section>
+    <section id="interests">
+      <h2>Interests</h2>
+      <p>{interests.map(i=>i.name).join(" · ")}</p>
+      {!cv && <div class="reach" id="contact">
+        <h2>Get in touch</h2>
+        <a href={mail}>{b.email} <ArrowUpRight /></a>
+        <div class="social">{b.profiles.map(p=><a href={p.url}>{p.network} <ArrowUpRight /></a>)}</div>
+      </div>}
+    </section>
+  </main>
+  {!cv && <footer><span>© {b.name}</span><a href="#top">Back to top <ArrowUp /></a></footer>}
+</body>
+</html>

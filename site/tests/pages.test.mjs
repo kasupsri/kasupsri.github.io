@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import data from "../src/data/resume.public.json" with { type: "json" };
+
+for (const path of ["index.html", "print/index.html"]) {
+  const file = new URL("../dist/" + path, import.meta.url);
+  test(
+    path + " static navigation and content",
+    { skip: existsSync(file) ? false : "Build first" },
+    () => {
+      const html = readFileSync(file, "utf8");
+      assert.doesNotMatch(html, /astro-island|<!--|tabindex="-1"/);
+      assert.equal(html.match(/<h1>/g)?.length, 1);
+      assert.match(html, /<a href="#main"[^>]*>Skip to content/);
+      for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+        assert.ok(html.includes('id="' + target + '"'), target);
+      }
+      for (const [, src] of html.matchAll(
+        /(?:src|rel="stylesheet" href)="([^"]+)"/g,
+      )) {
+        assert.ok(
+          src.startsWith("/") &&
+            existsSync(new URL("../dist" + src, import.meta.url)),
+          src,
+        );
+      }
+      const text = html
+        .replace(/<[^>]*>/g, " ")
+        .replaceAll("&amp;", "&")
+        .replaceAll("&quot;", '"')
+        .replace(/\s+/g, " ");
+      for (const job of data.work) {
+        for (const value of [
+          job.name,
+          job.position,
+          job.summary,
+          ...job.highlights,
+        ])
+          assert.ok(text.includes(value), value);
+      }
+      for (const cert of data.certificates) assert.ok(html.includes(cert.url));
+      for (const skill of data.skills)
+        for (const keyword of skill.keywords)
+          assert.ok(text.includes(keyword), keyword);
+      if (path === "index.html") {
+        assert.match(html, /href="\/print\/"/);
+        assert.match(html, /id="theme-choice"/);
+        assert.equal(html.match(/<script>/g)?.length, 2);
+        assert.ok(text.includes(data.basics.summary));
+        assert.equal(
+          html.match(/<details>\s*<summary>/g)?.length,
+          data.work.length + 1,
+        );
+      } else {
+        assert.doesNotMatch(html, /<details>|<img|<script/);
+        assert.ok(text.includes(data.basics.summary));
+      }
+    },
+  );
+}
