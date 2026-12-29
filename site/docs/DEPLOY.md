@@ -1,6 +1,6 @@
 # Release candidate and GitHub Pages migration
 
-**Status: private local candidate; not published.** The current live site remains Jekyll. Owner reviewed the design direction and asked for mobile, copy, security and a deployment plan, not immediate publication.
+**Status: release approved by owner on 29 Dec 2026.** The current live site remains Jekyll. Owner reviewed the design direction and asked for mobile, copy, security and a deployment plan, not immediate publication.
 
 ## Current infrastructure
 - Repository: kasupsri/kasupsri.github.io (public, default branch main, Pages enabled).
@@ -22,7 +22,7 @@
 - No repository write, Pages configuration change, DNS modification, or production deploy has been made.
 
 ## Security gate (outstanding)
-On 2026-12-29 clean npm audit reports six findings (4 moderate, 2 high, 0 critical), all in the build-time Astro → SVGO → CSS/XML parser chain. Current published Astro 7.5.4, @astrojs/react 7.1.11 and SVGO 4.1.0 are latest; fixes css-what 8.1.0 and domutils 4.1.2 require dependency ranges outside SVGO/css-select's current supported versions. The npm force-fix suggests downgrading Astro across major versions; do not do that. The site accepts no untrusted SVG or CSS and ships no vulnerable parser as a runtime service. The risk is build-time processing of untrusted inputs; use trusted assets only, read-only isolated PR builds and timeouts. The workflow retains a strict high/critical audit gate, so it will not deploy while these findings are present. If owner explicitly approves a documented temporary exception, constrain it to the exact affected package versions, advisory IDs, build-only context and a short expiry; block any new or changed finding. Prefer a compatible upstream release. Never silently suppress the gate.
+On 2026-12-29 clean npm audit reports six findings (4 moderate, 2 high, 0 critical), all in the build-time Astro → SVGO → CSS/XML parser chain. Current published Astro 7.5.4, @astrojs/react 7.1.11 and SVGO 4.1.0 are latest; fixes css-what 8.1.0 and domutils 4.1.2 require dependency ranges outside SVGO/css-select's current supported versions. The npm force-fix suggests downgrading Astro across major versions; do not do that. The site accepts no untrusted SVG or CSS and ships no vulnerable parser as a runtime service. The risk is build-time processing of untrusted inputs; use trusted assets only, read-only isolated PR builds and timeouts. Owner approved a 30-day build-only exception on 29 Dec 2026. CI executes npm audit and accepts only the exact reviewed advisory metadata and dependency graph, package versions and integrity values in security/build-advisory-exception.json, until 28 Jan 2027 06:30:14 UTC (17:30 AEDT). New or changed findings of any severity, registry/audit errors, and findings remaining after expiry block deployment. A clean audit passes after expiry. Remove the exception on compatible upstream update; never use force-fix or silently suppress the gate.
 
 Advisories:
 - [CSS structural delimiter injection](https://github.com/advisories/GHSA-4x64-245j-54h4), [parser stack exhaustion](https://github.com/advisories/GHSA-2xp8-p559-r942), [serializer exhaustion](https://github.com/advisories/GHSA-9j36-46c5-8qff).

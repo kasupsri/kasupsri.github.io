@@ -64,8 +64,8 @@ jobs:
           .ci-venv/bin/python tests/release_security_check.py
           .ci-venv/bin/python tests/webkit_check.py
       - name: Dependency security gate
-        # Fails high/critical advisories. Never use audit fix --force.
-        run: npm audit --audit-level=high
+        # Blocks every new/changed finding; exact owner-approved build-only exception expires in 30 days.
+        run: npm run audit:release
       - name: Upload only the validated static site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
